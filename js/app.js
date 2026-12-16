@@ -126,7 +126,10 @@ function saveProfile(){S.profile.updated=Date.now();saveLocal();if(db){const p=J
 function saveSession(s){saveLocal();if(db)db.doc('data/users/'+uid+'/s_'+s.id).set(s).catch(()=>{})}
 
 // Sicherung als Datei (Export/Import)
-function backupSave(){const o={app:'ponytail',v:1,saved:new Date().toISOString(),profile:S.profile,sessions:S.sessions};const url=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='ponytail-sicherung-'+dayKey(Date.now())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);$('#bkMsg').textContent='Sicherung mit '+S.sessions.length+' Einheiten wurde heruntergeladen.'}
+async function backupSave(){const o={app:'ponytail',v:1,saved:new Date().toISOString(),profile:S.profile,sessions:S.sessions},fn='ponytail-sicherung-'+dayKey(Date.now())+'.json',msg='Sicherung mit '+S.sessions.length+' Einheiten wurde heruntergeladen.';
+ // Im Claude-Artifact: Download über die Plattform (direkte Downloads sind dort gesperrt)
+ if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads').catch(()=>null);if(dl){try{await dl.save({filename:fn,data:JSON.stringify(o,null,1)});$('#bkMsg').textContent=msg}catch(e){$('#bkMsg').textContent=e&&e.code==='declined'?'Sicherung abgebrochen.':e&&e.code==='host_unavailable'?'Speichern geht in dieser App nicht. Öffne Ponytail im Browser, um die Sicherung herunterzuladen.':'Die Sicherung konnte nicht gespeichert werden.'}return}}
+ const url=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);$('#bkMsg').textContent=msg}
 function backupLoad(file){const rd=new FileReader();rd.onload=()=>{let o;try{o=JSON.parse(rd.result)}catch(e){o=null}
  if(!o||o.app!=='ponytail'||!o.profile||!Array.isArray(o.sessions)){$('#bkMsg').textContent='Das ist keine Ponytail-Sicherung.';return}
  const have=new Set(S.sessions.map(s=>s.id)),add=o.sessions.filter(s=>s&&s.id&&s.ts&&!have.has(s.id));
