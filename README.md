@@ -14,13 +14,13 @@ js/app.js               gesamte Logik:
                           Zeile ~108  bodyMap   Körperkarte (vorne/hinten) zum Antippen und Anzeigen
                           Zeile ~129  backupSave/backupLoad  Daten sichern/wiederherstellen (JSON-Datei)
                           Zeile ~147  planRelax/plan()  Zusammenstellung einer Einheit (Fokus-Regionen bevorzugt; Entspannen sortiert Stand → Liegen)
-                          Zeile ~278  fkR()     3D-Skelett (Vorwärtskinematik)
-                          Zeile ~350  ANIM      Keyframes je Übung
-                          Zeile ~438  figSetup  / frameAt: Zeitachse, IK, Sonderoptionen (tether, kneel, rail, shPivot …)
-                          Zeile ~575  propItems Geräte und Requisiten (Ringe, Bank, Wand, Langhantel …)
-                          Zeile ~632  render3d  SVG-Renderer
-                          Zeile ~728  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
-                          Zeile ~802  adapt()   Level-Anpassung nach Anstrengung (RPE) und Schmerz
+                          Zeile ~289  fkR()     3D-Skelett (Vorwärtskinematik)
+                          Zeile ~361  ANIM      Keyframes je Übung
+                          Zeile ~449  figSetup  / frameAt: Zeitachse, IK, Sonderoptionen (tether, kneel, rail, shPivot …)
+                          Zeile ~586  propItems Geräte und Requisiten (Ringe, Bank, Wand, Langhantel …)
+                          Zeile ~643  render3d  SVG-Renderer
+                          Zeile ~736  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
+                          Zeile ~813  adapt()   Level-Anpassung nach Anstrengung (RPE) und Schmerz
 fonts/                  woff2-Dateien
 icons/                  App-Icons (192, 512, maskable, Apple)
 manifest.webmanifest    Name, Farben, Icons, Startseite

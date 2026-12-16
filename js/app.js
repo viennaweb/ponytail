@@ -134,7 +134,7 @@ function backupLoad(file){const rd=new FileReader();rd.onload=()=>{let o;try{o=J
  if(!o||o.app!=='ponytail'||!o.profile||!Array.isArray(o.sessions)){$('#bkMsg').textContent='Das ist keine Ponytail-Sicherung.';return}
  const have=new Set(S.sessions.map(s=>s.id)),add=o.sessions.filter(s=>s&&s.id&&s.ts&&!have.has(s.id));
  S.sessions=S.sessions.concat(add).sort((a,b)=>a.ts-b.ts);S.profile=Object.assign(S.profile,o.profile);saveProfile();for(const s of add)saveSession(s);
- cur=plan();renderAll();$('#bkMsg').textContent='Wiederhergestellt: '+add.length+' Einheiten übernommen, Level '+S.profile.level.toFixed(1).replace('.',',')+'.'};rd.readAsText(file)}
+ cur=plan();swapOpen=-1;renderAll();$('#bkMsg').textContent='Wiederhergestellt: '+add.length+' Einheiten übernommen, Level '+S.profile.level.toFixed(1).replace('.',',')+'.'};rd.readAsText(file)}
 
 // Auswahl
 function rng(seed){let x=seed*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280}}
@@ -171,7 +171,17 @@ const ringTxt=(e,L)=>{const f=Math.max(0,Math.min(1,(L-1)/9));if(e.rg==='neig')r
 const doseTxt=p=>p.ph==='rx'?p.v+' Sek.'+(p.e.s?' je Seite':''):p.sets+' × '+(p.e.t==='h'?p.v+' Sek.':p.v+' Wdh.')+(p.e.s?' je Seite':'');
 
 const MODEL={home:'Zuhause',gym:'Gym',relax:'Entspannen'};
-let cur=plan();
+let cur=plan(),swapOpen=-1;
+// Einzelne Übung tauschen: Alternativen aus demselben Abschnitt der Einheit, Fokus-Regionen zuerst
+function poolFor(ph){const P=S.profile,hid=new Set(P.hidden),ok=e=>!hid.has(e.id)&&(!e.rg||P.rings),home=EX.filter(e=>e.mo==='home'&&ok(e));
+ if(ph==='rx')return EX.filter(e=>(e.c==='ent'||e.rx)&&ok(e));if(ph==='warm')return home.filter(e=>e.c==='mob'||e.c==='atem');if(ph==='cool')return home.filter(e=>e.c==='dehn');
+ return P.mode==='gym'?EX.filter(e=>e.mo==='gym'&&ok(e)):home.filter(e=>e.c==='kraft'||e.c==='stab')}
+function altsFor(i){const p=cur[i],used=new Set(cur.map(x=>x.e.id)),F=new Set(S.profile.focus||[]);const sc=e=>{const g=regOf(e);let v=0;for(const x of F){if(g.h.has(x))v+=2;else if(g.n.has(x))v+=1}return v};
+ return poolFor(p.ph).filter(e=>!used.has(e.id)).map(e=>[e,sc(e)+(e.c===p.e.c?.5:0)]).sort((a,b)=>b[1]-a[1]||a[0].n.localeCompare(b[0].n,'de')).map(x=>x[0])}
+function swapTo(i,id){const p=cur[i],e=EX.find(x=>x.id===id);if(!e)return;let n;
+ if(p.ph==='rx'){const s=RXS[S.profile.dur]||50;n={e,ph:'rx',sets:1,v:e.id==='bauchatmung'?s*2:(e.s?s-15:s)}}
+ else{const ds=dose(e,S.profile.level);if(p.ph!=='main')ds.sets=e.s?1:(e.t==='h'?1:2);n={e,ph:p.ph,...ds}}
+ cur[i]=n;if(p.ph==='rx')cur.sort((a,b)=>(a.e.po||3)-(b.e.po||3));swapOpen=-1;renderTraining()}
 function renderTraining(){
   const P=S.profile;
   $('#segMode').innerHTML=[['home','Zuhause'],['gym','Gym'],['relax','Entspannen']].map(([k,l])=>`<button data-mode="${k}" aria-pressed="${P.mode===k}">${l}</button>`).join('');
@@ -182,17 +192,18 @@ function renderTraining(){
   $('#lvlTxt').textContent='Level '+P.level.toFixed(1).replace('.',',')+' von 10';
   $('#lvlBar').style.width=(P.level*10)+'%';
   $('#planTitle').textContent=MODEL[P.mode]+' · '+DUR[P.dur].l;
-  $('#planList').innerHTML=cur.map(p=>`<li><span class="dot c-${p.e.c}"></span><span><b>${esc(p.e.n)}</b><br><small>${CAT[p.e.c]} · ${esc(p.e.eq)}</small></span><small>${doseTxt(p)}</small></li>`).join('');
+  $('#planList').innerHTML=cur.map((p,i)=>`<li><span class="dot c-${p.e.c}"></span><span><b>${esc(p.e.n)}</b><br><small>${doseTxt(p)} · ${CAT[p.e.c]} · ${esc(p.e.eq)}</small></span><span><button class="sw" data-sw="${i}" aria-expanded="${swapOpen===i}" aria-label="${esc(p.e.n)} tauschen">Tauschen</button></span></li>${swapOpen===i?`<li class="alt"><div class="altl">${altsFor(i).map(e=>`<button data-pick="${e.id}"><b>${esc(e.n)}</b> <small>${CAT[e.c]}</small></button>`).join('')||'<small class="muted">Keine passende Alternative.</small>'}</div></li>`:''}`).join('');
   $('#planMins').textContent='etwa '+estMins(cur)+' Minuten';
   const F=new Set(P.focus||[]);$('#focusMap').innerHTML=bodyMap({tap:1,sel:F});
   $('#focusTxt').innerHTML=F.size?'<b>Fokus:</b> '+[...F].map(r=>REG[r]).join(', '):'<span class="muted">Kein Fokus gewählt: ausgewogene Einheiten.</span>';$('#focusClear').hidden=!F.size;
 }
-const focusTap=e=>{const g=e.target.closest('[data-reg]');if(!g)return;const r=g.dataset.reg,f=S.profile.focus=S.profile.focus||[],i=f.indexOf(r);i<0?f.push(r):f.splice(i,1);saveProfile();cur=plan();renderTraining()};
+const focusTap=e=>{const g=e.target.closest('[data-reg]');if(!g)return;const r=g.dataset.reg,f=S.profile.focus=S.profile.focus||[],i=f.indexOf(r);i<0?f.push(r):f.splice(i,1);saveProfile();cur=plan();swapOpen=-1;renderTraining()};
 $('#focusMap').onclick=focusTap;$('#focusMap').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focusTap(e)}};
-$('#focusClear').onclick=()=>{S.profile.focus=[];saveProfile();cur=plan();renderTraining()};
-$('#segMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.profile.mode=b.dataset.mode;saveProfile();cur=plan();renderTraining()};
-$('#segDur').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.profile.dur=b.dataset.dur;saveProfile();cur=plan();renderTraining()};
-$('#shuffle').onclick=()=>{S.profile.seed++;saveProfile();cur=plan();renderTraining()};
+$('#focusClear').onclick=()=>{S.profile.focus=[];saveProfile();cur=plan();swapOpen=-1;renderTraining()};
+$('#planList').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sw!=null){const i=+b.dataset.sw;swapOpen=swapOpen===i?-1:i;renderTraining()}else if(b.dataset.pick){swapTo(swapOpen,b.dataset.pick)}};
+$('#segMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.profile.mode=b.dataset.mode;saveProfile();cur=plan();swapOpen=-1;renderTraining()};
+$('#segDur').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.profile.dur=b.dataset.dur;saveProfile();cur=plan();swapOpen=-1;renderTraining()};
+$('#shuffle').onclick=()=>{S.profile.seed++;saveProfile();cur=plan();swapOpen=-1;renderTraining()};
 
 // Statistik & Erfolge
 function stats(){
@@ -692,7 +703,7 @@ function renderCatalog(){
 }
 $('#filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;renderCatalog()};
 $('#q').oninput=renderCatalog;
-$('#exList').onclick=e=>{const b=e.target.closest('[data-hide]');if(!b)return;const id=b.dataset.hide,h=S.profile.hidden;const i=h.indexOf(id);i<0?h.push(id):h.splice(i,1);saveProfile();cur=plan();renderCatalog()};
+$('#exList').onclick=e=>{const b=e.target.closest('[data-hide]');if(!b)return;const id=b.dataset.hide,h=S.profile.hidden;const i=h.indexOf(id);i<0?h.push(id):h.splice(i,1);saveProfile();cur=plan();swapOpen=-1;renderCatalog()};
 
 // Profil
 function renderProfile(){
@@ -704,10 +715,10 @@ $('#pGoal').onchange=e=>{S.profile.goal=e.target.value;saveProfile()};
 $('#pLvl').oninput=e=>{S.profile.level=+e.target.value;$('#pLvlTxt').textContent='Level '+S.profile.level.toFixed(1).replace('.',',')};
 $('#pLvl').onchange=()=>{saveProfile();cur=plan()};
 $('#pRest').onchange=e=>{S.profile.rest=+e.target.value;saveProfile()};
-$('#pRings').onchange=e=>{S.profile.rings=e.target.value==='1';saveProfile();cur=plan();renderTraining()};
+$('#pRings').onchange=e=>{S.profile.rings=e.target.value==='1';saveProfile();cur=plan();swapOpen=-1;renderTraining()};
 $('#bkSave').onclick=backupSave;$('#bkLoad').onclick=()=>$('#bkFile').click();$('#bkFile').onchange=e=>{const f=e.target.files[0];if(f)backupLoad(f);e.target.value=''};
 $('#reset').onclick=()=>{$('#resetAsk').innerHTML=' <button id="resetYes" class="ghost">Ja, wirklich löschen</button>'};
-$('#resetAsk').onclick=async e=>{if(e.target.id!=='resetYes')return;const old=S.sessions;S.sessions=[];S.profile.level=2;S.profile.weights={};saveProfile();if(db)for(const s of old)db.doc('data/users/'+uid+'/s_'+s.id).delete().catch(()=>{});$('#resetAsk').textContent=' Zurückgesetzt.';cur=plan();renderAll()};
+$('#resetAsk').onclick=async e=>{if(e.target.id!=='resetYes')return;const old=S.sessions;S.sessions=[];S.profile.level=2;S.profile.weights={};saveProfile();if(db)for(const s of old)db.doc('data/users/'+uid+'/s_'+s.id).delete().catch(()=>{});$('#resetAsk').textContent=' Zurückgesetzt.';cur=plan();swapOpen=-1;renderAll()};
 
 // Routing
 function route(){const v=(location.hash||'#training').slice(1);const ok=['training','fortschritt','uebungen','profil'].includes(v)?v:'training';document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+ok));document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));renderAll();window.scrollTo(0,0)}
@@ -822,7 +833,7 @@ $('#pw').addEventListener('click',e=>{
     const before=S.profile.level,a=f.rx?relaxMsg(before,f.rlx,f.pain,f.areas):adapt(before,f.rpe,f.pain,f.areas);
     const s={id:Date.now().toString(36),ts:Date.now(),mode:f.rx?'relax':S.profile.mode,dur:S.profile.dur,level:before,lvlAfter:a.L,rpe:f.rx?null:f.rpe,...(f.rx?{rlx:f.rlx}:{}),pain:f.pain,areas:f.areas.slice(),note:f.note.trim().slice(0,300),mins:Math.max(1,Math.round((Date.now()-R.t0)/60000)),done:R.done.slice(),kg:{...R.kg}};
     for(const [id,kg] of Object.entries(R.kg)){const sug=f.pain>=4||f.rpe>=9?Math.max(0,kg-2.5):(f.rpe<=6&&f.pain<=2?kg+2.5:kg);S.profile.weights[id]={kg,sug}}
-    S.sessions.push(s);S.profile.level=a.L;saveSession(s);saveProfile();cur=plan();
+    S.sessions.push(s);S.profile.level=a.L;saveSession(s);saveProfile();cur=plan();swapOpen=-1;
     $('#pw').innerHTML=`<h2 style="margin-top:12px">Gespeichert</h2>${a.alarm?`<div class="alert">${a.msg}</div>`:`<p style="font-size:18px">${a.msg}</p>`}
     <div class="stats" style="margin:18px 0"><div class="stat" style="background:rgba(255,255,255,.08);border:0"><b>${before.toFixed(1).replace('.',',')}</b>Level vorher</div><div class="stat" style="background:var(--hero);color:#1d1526;border:0"><b>${a.L.toFixed(1).replace('.',',')}</b>Level nächste Einheit</div></div>
     <div class="prow"><button class="big" id="fClose">Fertig</button></div>`;
@@ -851,7 +862,7 @@ route();
     if(rp&&(rp.updated||0)>(S.profile.updated||0)){S.profile=Object.assign(S.profile,JSON.parse(JSON.stringify(rp)));saveLocal()}
     else if(!snap.metadata||!snap.metadata.fromCache||rp)saveProfile();
     $('#sync').textContent='Gespeichert im Konto';
-    cur=plan();if(!R)renderAll();
+    cur=plan();swapOpen=-1;if(!R)renderAll();
   }catch(e){}
 })();
 }

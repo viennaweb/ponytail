@@ -31,6 +31,8 @@ header.top .sync{margin-left:auto;font-size:13px;color:var(--soft)}
 .plan ol{list-style:none;margin:12px 0 16px;padding:0;display:grid;gap:8px}
 .plan li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .plan li:last-child{border:0}
+.plan li .sw{min-height:32px;padding:4px 10px;font-size:13px;background:transparent;border:1px solid var(--line);border-radius:10px;margin-left:6px}
+.plan li.alt{display:block;padding:4px 0 10px}.alt .altl{display:flex;flex-wrap:wrap;gap:6px}.alt .altl button{min-height:34px;padding:4px 10px;font-size:13px;font-weight:500;background:var(--line);border-radius:10px;text-align:left}.alt .altl button b{font-weight:700}.alt .altl button small{opacity:.7}
 .dot{width:12px;height:12px;border-radius:50%}
 .c-mob{background:#4cc3d9}.c-atem{background:#a78bfa}.c-kraft{background:#ff6b4a}.c-stab{background:#ffb020}.c-dehn{background:#1f9d6b}.c-ent{background:#7fd1b9}
 .breath{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 2px}.breath i{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#b9f0de,#2a8f78);transform:scale(.55);transition:transform 6s ease-in-out;box-shadow:0 0 30px rgba(127,209,185,.35)}.breath.in i{transform:scale(1);transition-duration:4s}.breath span{font-family:Archivo;font-size:22px;letter-spacing:.02em}
