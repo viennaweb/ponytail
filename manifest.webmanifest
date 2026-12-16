@@ -1,0 +1,19 @@
+{
+  "name": "Ponytail – Haltung & Skoliose",
+  "short_name": "Ponytail",
+  "description": "Training für Körperhaltung und Skoliose, zu Hause und im Gym, mit 3D-Vorführungen.",
+  "id": "./",
+  "start_url": "./#training",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "de",
+  "background_color": "#fff6f1",
+  "theme_color": "#ff6b4a",
+  "categories": ["health", "fitness"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

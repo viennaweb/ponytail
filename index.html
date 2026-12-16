@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ponytail</title>
+<meta name="theme-color" content="#ff6b4a">
+<meta name="description" content="Ponytail: Training für Körperhaltung und Skoliose, zu Hause und im Gym.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+<header class="top">
+  <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="9" r="6" fill="#ff6b4a"/><path d="M24 11c8 3 9 12 4 20" stroke="#ff6b4a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M17 15v20" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="3 3"/></svg>
+  <b>Ponytail</b>
+  <span class="sync" id="sync">Speichert in diesem Browser</span>
+</header>
+
+<main>
+<div class="view on" id="v-training">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1 id="greet">Aufrichten, Schritt für Schritt.</h1>
+        <p class="lead">Kurze, geführte Einheiten für Haltung und Rücken. Nach jeder Einheit sagst du, wie anstrengend es war und ob etwas wehgetan hat, und Ponytail passt die nächste Einheit daran an.</p>
+        <div class="ctrls">
+          <div class="seg" role="group" aria-label="Ort" id="segMode"></div>
+          <div class="seg" role="group" aria-label="Dauer" id="segDur"></div>
+        </div>
+        <div class="meta" id="heroMeta"></div>
+        <div class="lvl"><span id="lvlTxt"></span><div class="lvlbar"><i id="lvlBar"></i></div></div>
+      </div>
+      <div class="plan">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+          <h3 id="planTitle">Deine Einheit heute</h3>
+          <button class="ghost" id="shuffle" style="min-height:36px;padding:4px 12px;font-size:14px">Neu mischen</button>
+        </div>
+        <ol id="planList"></ol>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <button class="big" id="start">Einheit starten</button>
+          <small id="planMins"></small>
+        </div>
+      </div>
+    </div>
+  </div>
+  <section class="band"><div class="wrap">
+    <div class="card focus"><div><h3>Was willst du trainieren?</h3><p class="muted">Tippe Körperregionen an. Ponytail stellt deine Einheiten dann bevorzugt aus Übungen zusammen, die genau dort arbeiten.</p><p id="focusTxt"></p><button class="ghost" id="focusClear" style="min-height:36px;padding:4px 12px;font-size:14px">Auswahl löschen</button></div><div id="focusMap"></div></div>
+    <p></p>
+    <div class="grid3">
+      <div class="card"><h3>So passt sich Ponytail an</h3><p class="muted">Zielbereich ist eine Anstrengung (RPE) von 6 bis 8. Darunter steigt dein Level, darüber sinkt es. Schmerz hat immer Vorrang: Ab 4 von 10 wird leichter, ab 6 rät die App zur Pause und zur Abklärung.</p></div>
+      <div class="card"><h3>Zuhause</h3><p class="muted">Ohne Geräte oder mit Handtuch, Besenstiel, Wasserflaschen, Rucksack, Buch und einer freien Wand.</p></div>
+      <div class="card"><h3>Entspannen</h3><p class="muted">Ruhiger Fluss aus Dehn- und Mobilisationsübungen für Nacken, Schultern, Wirbelsäule, Hüfte und Sprunggelenke. Jede Position 45 bis 60 Sekunden, mit Atemführung und Stimme, zum Schluss Bauchatmung.</p></div>
+      <div class="card"><h3>Gym</h3><p class="muted">Kabelzug, Latzug, Rudermaschine, Hyperextension, Butterfly, Beinpresse, Bank, Langhantel, Kurzhanteln und Kettlebell. Gewichte werden pro Übung gemerkt.</p></div>
+    </div>
+    <p></p>
+    <div class="note"><b>Wichtig bei Skoliose:</b> Ponytail ersetzt keine ärztliche oder physiotherapeutische Beratung. Sprich deinen Trainingsplan mit deiner Ärztin, deinem Arzt oder deiner Physiotherapie ab, besonders bei stärkerer Krümmung, Korsett oder nach Operationen. Bei stechendem, ausstrahlendem Schmerz, Taubheit oder Kribbeln sofort aufhören.</div>
+  </div></section>
+</div>
+
+<div class="view" id="v-fortschritt">
+  <section class="band"><div class="wrap">
+    <h2 id="progTitle">Dein Fortschritt</h2>
+    <p class="muted" id="progSub"></p>
+    <div class="stats" id="stats"></div>
+    <h3 style="margin-top:28px">Level und Beschwerden pro Einheit</h3>
+    <p class="muted">Balken zeigen dein Level, rote Balken Einheiten mit Schmerz ab 4 von 10.</p>
+    <div class="chart" id="chart"></div>
+    <h3 style="margin-top:28px">Erfolge</h3>
+    <div class="badges" id="badges" style="margin-top:12px"></div>
+    <h3 style="margin-top:28px">Verlauf</h3>
+    <div class="hist" id="hist" style="margin-top:12px"></div>
+  </div></section>
+</div>
+
+<div class="view" id="v-uebungen">
+  <section class="band"><div class="wrap">
+    <h2>Übungen</h2>
+    <p class="muted">Blende Übungen aus, die du nicht machen sollst oder willst. Sie kommen dann nicht mehr in deine Einheiten.</p>
+    <input type="search" id="q" placeholder="Übung suchen" aria-label="Übung suchen">
+    <div class="filters" id="filters"></div>
+    <p class="muted" style="margin:4px 0 0">Perspektive für alle Figuren. Du kannst jede Figur auch mit Maus oder Finger drehen.</p><div id="catViews"></div>
+    <div class="grid3" id="exList"></div>
+  </div></section>
+</div>
+
+<div class="view" id="v-profil">
+  <section class="band"><div class="wrap" style="max-width:720px">
+    <h2>Profil</h2>
+    <div class="field"><label for="pName">Dein Name (optional)</label><input id="pName" style="border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;font-size:16px"></div>
+    <div class="field"><label for="pGoal">Schwerpunkt</label><select id="pGoal"><option value="haltung">Haltung allgemein</option><option value="skoliose">Skoliose</option><option value="buero">Viel Sitzen / Büro</option></select></div>
+    <div class="field"><label for="pLvl">Aktuelles Level (1 bis 10)</label><input id="pLvl" type="range" min="1" max="10" step="0.1"><span class="muted" id="pLvlTxt"></span></div>
+    <div class="field"><label for="pRest">Pause zwischen Sätzen</label><select id="pRest"><option value="0.7">Kurz</option><option value="1">Normal</option><option value="1.5">Lang</option></select></div>
+    <div class="field"><label for="pRings">Turnringe zu Hause</label><select id="pRings"><option value="0">Nicht vorhanden</option><option value="1">Vorhanden (Ringübungen einplanen)</option></select></div>
+    <p class="muted" id="syncInfo"></p>
+    <div class="card" style="margin-top:18px"><h3>Daten zurücksetzen</h3><p class="muted">Löscht Verlauf und Level. Das lässt sich nicht rückgängig machen.</p><button id="reset" style="background:var(--warn);color:#fff">Alles zurücksetzen</button><span id="resetAsk"></span></div>
+    <div class="note" style="margin-top:18px">Ponytail ersetzt keine ärztliche oder physiotherapeutische Beratung. Übungen sind allgemeine Kräftigungs- und Mobilisationsübungen, keine Skoliose-Therapie nach einem bestimmten Konzept.</div>
+  </div></section>
+</div>
+</main>
+
+<nav class="tabs">
+  <a href="#training" data-v="training">Training</a>
+  <a href="#fortschritt" data-v="fortschritt">Fortschritt</a>
+  <a href="#uebungen" data-v="uebungen">Übungen</a>
+  <a href="#profil" data-v="profil">Profil</a>
+</nav>
+
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Training"><div class="wrap" id="pw"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/app.js"></script>
+<script>
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
