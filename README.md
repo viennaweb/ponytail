@@ -12,14 +12,15 @@ js/app.js               gesamte Logik:
                           Zeile ~6    EX        Übungskatalog (Name, Kategorie, Dosierung b..m, Hinweise cu)
                           Zeile ~77   MUSC/MUS  Muskeln, Körperregionen, Haupt-/Nebenmuskeln je Übung
                           Zeile ~108  bodyMap   Körperkarte (vorne/hinten) zum Antippen und Anzeigen
-                          Zeile ~136  planRelax/plan()  Zusammenstellung einer Einheit (Fokus-Regionen bevorzugt; Entspannen sortiert Stand → Liegen)
-                          Zeile ~267  fkR()     3D-Skelett (Vorwärtskinematik)
-                          Zeile ~339  ANIM      Keyframes je Übung
-                          Zeile ~427  figSetup  / frameAt: Zeitachse, IK, Sonderoptionen (tether, kneel, rail, shPivot …)
-                          Zeile ~564  propItems Geräte und Requisiten (Ringe, Bank, Wand, Langhantel …)
-                          Zeile ~621  render3d  SVG-Renderer
-                          Zeile ~716  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
-                          Zeile ~790  adapt()   Level-Anpassung nach Anstrengung (RPE) und Schmerz
+                          Zeile ~129  backupSave/backupLoad  Daten sichern/wiederherstellen (JSON-Datei)
+                          Zeile ~144  planRelax/plan()  Zusammenstellung einer Einheit (Fokus-Regionen bevorzugt; Entspannen sortiert Stand → Liegen)
+                          Zeile ~275  fkR()     3D-Skelett (Vorwärtskinematik)
+                          Zeile ~347  ANIM      Keyframes je Übung
+                          Zeile ~435  figSetup  / frameAt: Zeitachse, IK, Sonderoptionen (tether, kneel, rail, shPivot …)
+                          Zeile ~572  propItems Geräte und Requisiten (Ringe, Bank, Wand, Langhantel …)
+                          Zeile ~629  render3d  SVG-Renderer
+                          Zeile ~725  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
+                          Zeile ~799  adapt()   Level-Anpassung nach Anstrengung (RPE) und Schmerz
 fonts/                  woff2-Dateien
 icons/                  App-Icons (192, 512, maskable, Apple)
 manifest.webmanifest    Name, Farben, Icons, Startseite

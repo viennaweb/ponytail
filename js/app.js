@@ -125,6 +125,14 @@ let profQ=Promise.resolve();
 function saveProfile(){S.profile.updated=Date.now();saveLocal();if(db){const p=JSON.parse(JSON.stringify(S.profile));profQ=profQ.then(()=>db.doc('data/users/'+uid+'/profile').set(p)).catch(()=>{})}}
 function saveSession(s){saveLocal();if(db)db.doc('data/users/'+uid+'/s_'+s.id).set(s).catch(()=>{})}
 
+// Sicherung als Datei (Export/Import)
+function backupSave(){const o={app:'ponytail',v:1,saved:new Date().toISOString(),profile:S.profile,sessions:S.sessions};const url=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='ponytail-sicherung-'+dayKey(Date.now())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);$('#bkMsg').textContent='Sicherung mit '+S.sessions.length+' Einheiten wurde heruntergeladen.'}
+function backupLoad(file){const rd=new FileReader();rd.onload=()=>{let o;try{o=JSON.parse(rd.result)}catch(e){o=null}
+ if(!o||o.app!=='ponytail'||!o.profile||!Array.isArray(o.sessions)){$('#bkMsg').textContent='Das ist keine Ponytail-Sicherung.';return}
+ const have=new Set(S.sessions.map(s=>s.id)),add=o.sessions.filter(s=>s&&s.id&&s.ts&&!have.has(s.id));
+ S.sessions=S.sessions.concat(add).sort((a,b)=>a.ts-b.ts);S.profile=Object.assign(S.profile,o.profile);saveProfile();for(const s of add)saveSession(s);
+ cur=plan();renderAll();$('#bkMsg').textContent='Wiederhergestellt: '+add.length+' Einheiten übernommen, Level '+S.profile.level.toFixed(1).replace('.',',')+'.'};rd.readAsText(file)}
+
 // Auswahl
 function rng(seed){let x=seed*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280}}
 // Fokus-Regionen: Übungen mit passender Haupt- (2) oder Nebenregion (1) zuerst
@@ -694,6 +702,7 @@ $('#pLvl').oninput=e=>{S.profile.level=+e.target.value;$('#pLvlTxt').textContent
 $('#pLvl').onchange=()=>{saveProfile();cur=plan()};
 $('#pRest').onchange=e=>{S.profile.rest=+e.target.value;saveProfile()};
 $('#pRings').onchange=e=>{S.profile.rings=e.target.value==='1';saveProfile();cur=plan();renderTraining()};
+$('#bkSave').onclick=backupSave;$('#bkLoad').onclick=()=>$('#bkFile').click();$('#bkFile').onchange=e=>{const f=e.target.files[0];if(f)backupLoad(f);e.target.value=''};
 $('#reset').onclick=()=>{$('#resetAsk').innerHTML=' <button id="resetYes" class="ghost">Ja, wirklich löschen</button>'};
 $('#resetAsk').onclick=async e=>{if(e.target.id!=='resetYes')return;const old=S.sessions;S.sessions=[];S.profile.level=2;S.profile.weights={};saveProfile();if(db)for(const s of old)db.doc('data/users/'+uid+'/s_'+s.id).delete().catch(()=>{});$('#resetAsk').textContent=' Zurückgesetzt.';cur=plan();renderAll()};
 
