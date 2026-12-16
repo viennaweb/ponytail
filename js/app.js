@@ -192,7 +192,7 @@ function renderTraining(){
   $('#lvlTxt').textContent='Level '+P.level.toFixed(1).replace('.',',')+' von 10';
   $('#lvlBar').style.width=(P.level*10)+'%';
   $('#planTitle').textContent=MODEL[P.mode]+' · '+DUR[P.dur].l;
-  $('#planList').innerHTML=cur.map((p,i)=>`<li><span class="dot c-${p.e.c}"></span><span><b>${esc(p.e.n)}</b><br><small>${doseTxt(p)} · ${CAT[p.e.c]} · ${esc(p.e.eq)}</small></span><span><button class="sw" data-sw="${i}" aria-expanded="${swapOpen===i}" aria-label="${esc(p.e.n)} tauschen">Tauschen</button></span></li>${swapOpen===i?`<li class="alt"><div class="altl">${altsFor(i).map(e=>`<button data-pick="${e.id}"><b>${esc(e.n)}</b> <small>${CAT[e.c]}</small></button>`).join('')||'<small class="muted">Keine passende Alternative.</small>'}</div></li>`:''}`).join('');
+  $('#planList').innerHTML=cur.map((p,i)=>`<li><span class="dot c-${p.e.c}"></span><span class="exn" data-ex="${i}" role="button" tabindex="0" aria-label="${esc(p.e.n)}: Beschreibung öffnen"><b>${esc(p.e.n)}</b><br><small>${doseTxt(p)} · ${CAT[p.e.c]} · ${esc(p.e.eq)}</small></span><span><button class="sw" data-sw="${i}" aria-expanded="${swapOpen===i}" aria-label="${esc(p.e.n)} tauschen">Tauschen</button></span></li>${swapOpen===i?`<li class="alt"><div class="altl">${altsFor(i).map(e=>`<button data-pick="${e.id}"><b>${esc(e.n)}</b> <small>${CAT[e.c]}</small></button>`).join('')||'<small class="muted">Keine passende Alternative.</small>'}</div></li>`:''}`).join('');
   $('#planMins').textContent='etwa '+estMins(cur)+' Minuten';
   const F=new Set(P.focus||[]);$('#focusMap').innerHTML=bodyMap({tap:1,sel:F});
   $('#focusTxt').innerHTML=F.size?'<b>Fokus:</b> '+[...F].map(r=>REG[r]).join(', '):'<span class="muted">Kein Fokus gewählt: ausgewogene Einheiten.</span>';$('#focusClear').hidden=!F.size;
@@ -200,7 +200,19 @@ function renderTraining(){
 const focusTap=e=>{const g=e.target.closest('[data-reg]');if(!g)return;const r=g.dataset.reg,f=S.profile.focus=S.profile.focus||[],i=f.indexOf(r);i<0?f.push(r):f.splice(i,1);saveProfile();cur=plan();swapOpen=-1;renderTraining()};
 $('#focusMap').onclick=focusTap;$('#focusMap').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focusTap(e)}};
 $('#focusClear').onclick=()=>{S.profile.focus=[];saveProfile();cur=plan();swapOpen=-1;renderTraining()};
-$('#planList').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sw!=null){const i=+b.dataset.sw;swapOpen=swapOpen===i?-1:i;renderTraining()}else if(b.dataset.pick){swapTo(swapOpen,b.dataset.pick)}};
+// Detailansicht einer geplanten Übung
+function openEx(i){const p=cur[i];if(!p)return;const e=p.e,w=$('#exdw');
+ w.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><small>Übung ${i+1} von ${cur.length}</small><button id="exdX" style="background:rgba(255,255,255,.12);color:#fff">Schließen</button></div>
+ <span class="tag">${CAT[e.c]}</span><span class="tag">${esc(e.eq)}</span>${e.rg?'<span class="tag">Ringe</span>':''}<h2 style="margin-top:8px">${esc(e.n)}</h2><p style="margin:6px 0 0">Heute: ${doseTxt(p)}</p>${e.rg?`<p style="margin:4px 0 0"><small>Einstellung: ${ringTxt(e,S.profile.level)}</small></p>`:''}
+ <div class="stage" style="grid-template-columns:1fr"><div class="figbox">${figTag(e.id)}${viewBtns()}</div></div><div class="musrow">${bodyMap({small:1,...regOf(e)})}${musTxt(e)}</div>
+ <h3 style="margin-top:16px">So geht's</h3><ul class="cues">${e.cu.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><a class="vid" href="${vidUrl(e)}" target="_blank" rel="noopener">Video-Anleitungen ansehen ↗</a>
+ <div class="prow"><button class="big" id="exdOk">Zurück zur Einheit</button><button id="exdSw" data-i="${i}">Diese Übung tauschen</button></div>`;
+ $('#exd').classList.add('on');document.body.style.overflow='hidden';figMount(w);document.querySelectorAll('#exd .views').forEach(markViews);$('#exdX').focus()}
+function closeEx(){$('#exd').classList.remove('on');$('#exdw').innerHTML='';document.body.style.overflow=''}
+$('#exdw').onclick=e=>{const id=e.target.id;if(id==='exdX'||id==='exdOk')closeEx();else if(id==='exdSw'){const i=+e.target.dataset.i;closeEx();swapOpen=i;renderTraining();const b=document.querySelector(`#planList [data-sw="${i}"]`);if(b)b.scrollIntoView({block:'center'})}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#exd').classList.contains('on'))closeEx()});
+$('#planList').onkeydown=e=>{const t=e.target.closest('[data-ex]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openEx(+t.dataset.ex)}};
+$('#planList').onclick=e=>{const t=e.target.closest('[data-ex]');if(t){openEx(+t.dataset.ex);return}const b=e.target.closest('button');if(!b)return;if(b.dataset.sw!=null){const i=+b.dataset.sw;swapOpen=swapOpen===i?-1:i;renderTraining()}else if(b.dataset.pick){swapTo(swapOpen,b.dataset.pick)}};
 $('#segMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.profile.mode=b.dataset.mode;saveProfile();cur=plan();swapOpen=-1;renderTraining()};
 $('#segDur').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.profile.dur=b.dataset.dur;saveProfile();cur=plan();swapOpen=-1;renderTraining()};
 $('#shuffle').onclick=()=>{S.profile.seed++;saveProfile();cur=plan();swapOpen=-1;renderTraining()};

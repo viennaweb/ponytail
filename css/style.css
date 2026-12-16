@@ -31,6 +31,7 @@ header.top .sync{margin-left:auto;font-size:13px;color:var(--soft)}
 .plan ol{list-style:none;margin:12px 0 16px;padding:0;display:grid;gap:8px}
 .plan li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .plan li:last-child{border:0}
+.plan .exn{cursor:pointer;border-radius:8px}.plan .exn b::after{content:' ›';opacity:.5;font-weight:400}.plan .exn:hover b,.plan .exn:focus-visible b{text-decoration:underline}
 .plan li .sw{min-height:32px;padding:4px 10px;font-size:13px;background:transparent;border:1px solid var(--line);border-radius:10px;margin-left:6px}
 .plan li.alt{display:block;padding:4px 0 10px}.alt .altl{display:flex;flex-wrap:wrap;gap:6px}.alt .altl button{min-height:34px;padding:4px 10px;font-size:13px;font-weight:500;background:var(--line);border-radius:10px;text-align:left}.alt .altl button b{font-weight:700}.alt .altl button small{opacity:.7}
 .dot{width:12px;height:12px;border-radius:50%}

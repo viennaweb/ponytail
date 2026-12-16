@@ -1,6 +1,6 @@
 // Ponytail Service Worker: App-Dateien beim Installieren cachen, danach offline aus dem Cache.
 // Nach jeder Code-Änderung VERSION erhöhen, sonst sehen installierte Apps die alte Version.
-const VERSION = 'ponytail-v6';
+const VERSION = 'ponytail-v7';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './css/style.css', './css/fonts.css', './js/app.js',
