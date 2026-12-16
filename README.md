@@ -10,17 +10,17 @@ css/style.css           Gestaltung (Hell/Dunkel über light-dark())
 css/fonts.css           Schriften Archivo + Inter, lokal eingebunden (keine Google-Anfragen)
 js/app.js               gesamte Logik:
                           Zeile ~6    EX        Übungskatalog (Name, Kategorie, Dosierung b..m, Hinweise cu)
-                          Zeile ~77   MUSC/MUS  Muskeln, Körperregionen, Haupt-/Nebenmuskeln je Übung
-                          Zeile ~108  bodyMap   Körperkarte (vorne/hinten) zum Antippen und Anzeigen
-                          Zeile ~129  backupSave/backupLoad  Daten sichern/wiederherstellen (JSON-Datei)
-                          Zeile ~147  planRelax/plan()  Zusammenstellung einer Einheit (Fokus-Regionen bevorzugt; Entspannen sortiert Stand → Liegen)
-                          Zeile ~301  fkR()     3D-Skelett (Vorwärtskinematik)
-                          Zeile ~373  ANIM      Keyframes je Übung
-                          Zeile ~461  figSetup  / frameAt: Zeitachse, IK, Sonderoptionen (tether, kneel, rail, shPivot …)
-                          Zeile ~598  propItems Geräte und Requisiten (Ringe, Bank, Wand, Langhantel …)
-                          Zeile ~655  render3d  SVG-Renderer
-                          Zeile ~748  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
-                          Zeile ~825  adapt()   Level-Anpassung nach Anstrengung (RPE) und Schmerz
+                          Zeile ~94   MUSC/MUS  Muskeln, Körperregionen, Haupt-/Nebenmuskeln je Übung
+                          Zeile ~126  bodyMap   Körperkarte (vorne/hinten) zum Antippen und Anzeigen
+                          Zeile ~149  backupSave/backupLoad  Daten sichern/wiederherstellen (JSON-Datei)
+                          Zeile ~167  planRelax/plan()  Zusammenstellung einer Einheit (Fokus-Regionen bevorzugt; Entspannen sortiert Stand → Liegen)
+                          Zeile ~321  fkR()     3D-Skelett (Vorwärtskinematik)
+                          Zeile ~393  ANIM      Keyframes je Übung
+                          Zeile ~487  figSetup  / frameAt: Zeitachse, IK, Sonderoptionen (tether, kneel, rail, shPivot …)
+                          Zeile ~624  propItems Geräte und Requisiten (Ringe, Bank, Wand, Langhantel …)
+                          Zeile ~683  render3d  SVG-Renderer
+                          Zeile ~777  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
+                          Zeile ~854  adapt()   Level-Anpassung nach Anstrengung (RPE) und Schmerz
 fonts/                  woff2-Dateien
 icons/                  App-Icons (192, 512, maskable, Apple)
 manifest.webmanifest    Name, Farben, Icons, Startseite

@@ -52,7 +52,7 @@
     <p></p>
     <div class="grid3">
       <div class="card"><h3>So passt sich Ponytail an</h3><p class="muted">Zielbereich ist eine Anstrengung (RPE) von 6 bis 8. Darunter steigt dein Level, darüber sinkt es. Schmerz hat immer Vorrang: Ab 4 von 10 wird leichter, ab 6 rät die App zur Pause und zur Abklärung.</p></div>
-      <div class="card"><h3>Zuhause</h3><p class="muted">Ohne Geräte oder mit Handtuch, Besenstiel, Wasserflaschen, Rucksack, Buch und einer freien Wand.</p></div>
+      <div class="card"><h3>Zuhause</h3><p class="muted">Ohne Geräte oder mit Handtuch, Besenstiel, Wasserflaschen, Rucksack, Buch, Turnringen oder Kettlebell. Deine Ausrüstung wählst du im Profil.</p></div>
       <div class="card"><h3>Entspannen</h3><p class="muted">Ruhiger Fluss aus Dehn- und Mobilisationsübungen für Nacken, Schultern, Wirbelsäule, Hüfte und Sprunggelenke. Jede Position 45 bis 60 Sekunden, mit Atemführung und Stimme, zum Schluss Bauchatmung.</p></div>
       <div class="card"><h3>Gym</h3><p class="muted">Kabelzug, Latzug, Rudermaschine, Hyperextension, Butterfly, Beinpresse, Bank, Langhantel, Kurzhanteln und Kettlebell. Gewichte werden pro Übung gemerkt.</p></div>
     </div>
@@ -94,7 +94,7 @@
     <div class="field"><label for="pGoal">Schwerpunkt</label><select id="pGoal"><option value="haltung">Haltung allgemein</option><option value="skoliose">Skoliose</option><option value="buero">Viel Sitzen / Büro</option></select></div>
     <div class="field"><label for="pLvl">Aktuelles Level (1 bis 10)</label><input id="pLvl" type="range" min="1" max="10" step="0.1"><span class="muted" id="pLvlTxt"></span></div>
     <div class="field"><label for="pRest">Pause zwischen Sätzen</label><select id="pRest"><option value="0.7">Kurz</option><option value="1">Normal</option><option value="1.5">Lang</option></select></div>
-    <div class="field"><label for="pRings">Turnringe zu Hause</label><select id="pRings"><option value="0">Nicht vorhanden</option><option value="1">Vorhanden (Ringübungen einplanen)</option></select></div>
+    <div class="card" style="margin-top:18px" id="eqCard"><h3>Meine Ausrüstung</h3><p class="muted">Tippe an, was du hast. Ponytail plant nur Übungen ein, für die deine Ausrüstung reicht. Wand, Boden und Matte setzt die App immer voraus.</p><h3 style="font-size:16px;margin-top:14px">Zuhause</h3><div class="filters" id="eqHome"></div><h3 style="font-size:16px">Gym</h3><div class="filters" id="eqGym"></div></div>
     <p class="muted" id="syncInfo"></p>
     <div class="card" style="margin-top:18px"><h3>Daten sichern</h3><p class="muted">Lädt deinen Verlauf, dein Level und deine Einstellungen als kleine Datei herunter. Mit „Wiederherstellen“ holst du sie zurück, zum Beispiel auf einem neuen Handy. Einheiten, die schon da sind, bleiben erhalten.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button id="bkSave" style="background:var(--ink,#1d1526);color:#fff">Daten sichern</button><button id="bkLoad" class="ghost">Daten wiederherstellen</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div><p id="bkMsg" class="muted" role="status"></p></div>
     <div class="card" style="margin-top:18px"><h3>Daten zurücksetzen</h3><p class="muted">Löscht Verlauf und Level. Das lässt sich nicht rückgängig machen.</p><button id="reset" style="background:var(--warn);color:#fff">Alles zurücksetzen</button><span id="resetAsk"></span></div>

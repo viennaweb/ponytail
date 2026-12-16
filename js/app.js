@@ -49,10 +49,10 @@ const EX=[
 {id:'rdl',n:'Rumänisches Kreuzheben',mo:'gym',c:'kraft',t:'r',b:8,m:12,eq:'Kurzhanteln',w:1,cu:['Hanteln vor den Oberschenkeln','Hüfte nach hinten, Hanteln nah an den Beinen','Rücken neutral, über die Hüfte aufrichten']},
 {id:'pallof',n:'Pallof Press',mo:'gym',c:'stab',t:'r',b:8,m:12,s:1,eq:'Kabelzug',w:1,cu:['Seitlich zum Kabel stehen, Griff an der Brust','Arme gerade nach vorn drücken','Nicht zur Seite drehen lassen']},
 {id:'suitcase',n:'Einseitiges Tragen',mo:'gym',c:'stab',t:'h',b:20,m:45,s:1,eq:'Kurzhantel oder Kettlebell',w:1,cu:['Gewicht in einer Hand, aufrecht gehen','Schultern waagerecht, nicht zur Seite kippen','Seite wechseln']},
-{id:'goblet',n:'Goblet Squat',mo:'gym',c:'kraft',t:'r',b:8,m:12,eq:'Kettlebell',w:1,cu:['Kettlebell vor der Brust','Tief in die Hocke, Brust bleibt offen','Knie folgen den Zehen']},
+{id:'goblet',n:'Goblet Squat',mo:'kb',c:'kraft',t:'r',b:8,m:12,eq:'Kettlebell',w:1,cu:['Kettlebell vor der Brust','Tief in die Hocke, Brust bleibt offen','Knie folgen den Zehen']},
 {id:'beinpresse',n:'Beinpresse',mo:'gym',c:'kraft',t:'r',b:10,m:15,eq:'Beinpresse',w:1,cu:['Unterer Rücken bleibt am Polster','Knie nicht ganz durchstrecken','Kontrolliert absenken']},
 {id:'plankball',n:'Unterarmstütz',mo:'gym',c:'stab',t:'h',b:20,m:50,eq:'Matte',cu:['Ellbogen unter den Schultern','Körper eine Linie, Bauch fest','Nicht ins Hohlkreuz fallen']},
-{id:'kbswing',n:'Kettlebell Swing',mo:'gym',c:'kraft',t:'r',b:10,m:20,eq:'Kettlebell',w:1,cu:['Füße etwas breiter als hüftbreit','Kettlebell zwischen den Beinen nach hinten schwingen, Hüfte nach hinten','Explosiv aus der Hüfte strecken, Arme nur führen','Oben aufrecht, Po und Bauch fest, kein Hohlkreuz']},
+{id:'kbswing',n:'Kettlebell Swing',mo:'kb',c:'kraft',t:'r',b:10,m:20,eq:'Kettlebell',w:1,cu:['Füße etwas breiter als hüftbreit','Kettlebell zwischen den Beinen nach hinten schwingen, Hüfte nach hinten','Explosiv aus der Hüfte strecken, Arme nur führen','Oben aufrecht, Po und Bauch fest, kein Hohlkreuz']},
 {id:'hipthrust',n:'Hip Thrust',mo:'gym',c:'kraft',t:'r',b:8,m:12,eq:'Bank und Langhantel',w:1,cu:['Oberer Rücken an der Bankkante, Stange auf der Hüfte','Füße so stellen, dass die Schienbeine oben senkrecht sind','Becken anheben, bis Schultern, Hüfte und Knie eine Linie bilden','Kinn leicht eingezogen, Rippen unten']},
 {id:'einarmrudern',n:'Einarmiges Kurzhantel-Rudern',mo:'gym',c:'kraft',t:'r',b:8,m:12,s:1,eq:'Kurzhantel und Bank',w:1,cu:['Eine Hand auf der Bank, Rücken gerade','Hantel zur Hüfte ziehen, Ellbogen nah am Körper','Oberkörper dreht nicht auf','Schwächere Seite zuerst, bei Skoliose mit der Physio abstimmen']},
 {id:'bulgarian',n:'Bulgarische Kniebeuge',mo:'gym',c:'kraft',t:'r',b:6,m:12,s:1,eq:'Kurzhanteln und Bank',w:1,cu:['Hinterer Fuß auf der Bank, vorderer Fuß weit vorn','Senkrecht nach unten absenken, Oberkörper aufrecht','Vorderes Knie folgt den Zehen','Über die vordere Ferse hochdrücken']},
@@ -72,7 +72,24 @@ const EX=[
 {id:'wadenwand',n:'Waden-Dehnung an der Wand',mo:'home',c:'ent',t:'h',b:30,m:45,s:1,po:1,eq:'Wand',cu:['Hände an die Wand, ein Bein weit nach hinten','Hintere Ferse bleibt am Boden, Bein gestreckt','Hüfte sanft nach vorn schieben','Zehen zeigen gerade nach vorn']},
 {id:'gelenkkreisen',n:'Fuß- und Handgelenkkreisen im Sitz',mo:'home',c:'ent',t:'h',b:45,m:60,po:2,eq:'Stuhl',cu:['Aufrecht sitzen, ein Bein leicht anheben','Fußgelenk langsam in großen Kreisen bewegen','Gleichzeitig die Handgelenke kreisen','Richtung und Seite wechseln']},
 {id:'bauchatmung',n:'Bauchatmung in Rückenlage',mo:'home',c:'ent',t:'h',b:60,m:120,po:5,eq:'Matte',cu:['Rückenlage, Knie angestellt, Hände auf dem Bauch','4 Sekunden durch die Nase einatmen, der Bauch hebt sich','6 Sekunden lang ausatmen, der Bauch sinkt','Schultern und Kiefer bleiben locker']},
+{id:'kbdeadlift',n:'Kettlebell-Kreuzheben',mo:'kb',c:'kraft',t:'r',b:8,m:15,eq:'Kettlebell',w:1,cu:['Füße hüftbreit, Kettlebell zwischen den Füßen','Hüfte nach hinten schieben, Knie leicht beugen, Rücken bleibt gerade','Griff mit beiden Händen, Schultern weg von den Ohren','Über Fersen und Gesäß aufrichten, oben nicht nach hinten lehnen']},
+{id:'kbhalo',n:'Kettlebell Halo',mo:'kb',c:'mob',t:'r',b:4,m:8,eq:'leichte Kettlebell',w:1,cu:['Kettlebell kopfüber an den Griffhörnern vor der Brust','Langsam eng um den Kopf führen, Ellbogen dicht am Kopf','Bauch fest, Rippen nicht nach vorn schieben','Nach jeder Runde die Richtung wechseln']},
+{id:'kbgorilla',n:'Gorilla-Rudern',mo:'kb',c:'kraft',t:'r',b:5,m:10,s:1,eq:'2 Kettlebells',w:1,cu:['Breiter Stand, zwei Kettlebells zwischen den Füßen','Hüfte nach hinten, Rücken gerade, Knie gebeugt','Abwechselnd eine Kettlebell zur Hüfte ziehen','Der Rumpf bleibt ruhig, nur minimal mitdrehen']},
+{id:'kbpress',n:'Einarmiges Drücken im Halbknien',mo:'kb',c:'stab',t:'r',b:5,m:10,s:1,eq:'Kettlebell und Kissen',w:1,cu:['Halber Kniestand, Kettlebell auf der Seite des hinteren Knies in Schulterhöhe','Gesäß anspannen, Bauch fest, Becken gerade','Kettlebell senkrecht über den Kopf drücken, ohne zur Seite zu kippen','Langsam zurück in die Ausgangsposition']},
+{id:'kbsldl',n:'Einbeiniges Kreuzheben',mo:'kb',c:'stab',t:'r',b:5,m:10,s:1,eq:'Kettlebell',w:1,cu:['Auf einem Bein stehen, Kettlebell in der Gegenhand','Oberkörper nach vorn neigen, freies Bein streckt sich nach hinten','Becken bleibt waagerecht, nicht aufdrehen','Über das Gesäß des Standbeins aufrichten']},
+{id:'kbmarsch',n:'Kettlebell-Marsch in Rack-Position',mo:'kb',c:'stab',t:'h',b:20,m:45,s:1,eq:'Kettlebell',w:1,cu:['Kettlebell auf einer Seite vor der Schulter halten','Aufrecht stehen, nicht zur Seite lehnen','Langsam auf der Stelle marschieren, Knie bis Hüfthöhe','Nach der Zeit die Seite wechseln']},
 ];
+// Ausrüstung: was eine Übung braucht (a|b = eins von beiden). Wand, Boden und Matte gelten immer als vorhanden.
+const EQH=[['handtuch','Handtuch'],['besen','Besenstiel'],['flaschen','Wasserflaschen'],['rucksack','Rucksack'],['buch','Buch'],['kissen','Kissen'],['stuhl','Stuhl'],['tuer','Türrahmen'],['ringe','Turnringe'],['kb','Kettlebell']];
+const EQG=[['kabel','Kabelzug'],['latzug','Latzugmaschine'],['butterfly','Butterfly-Maschine'],['hyper','Hyperextension-Bank'],['beinpresse','Beinpresse'],['bank','Bank'],['langhantel','Langhantel'],['kh','Kurzhanteln'],['kb','Kettlebell']];
+const NEED={bauchkopf:['handtuch'],handtuch:['handtuch','tuer'],besen:['besen'],flaschen:['flaschen'],rucksack:['rucksack'],buch:['buch'],hueftbeuger:['kissen'],ringrollout:['ringe','kissen'],ringrudern:['ringe'],ringeinarm:['ringe'],ringfacepull:['ringe'],ringy:['ringe'],ringscap:['ringe'],
+ armpendel:['stuhl'],sitzdrehung:['stuhl'],gelenkkreisen:['stuhl'],brustdehn:['tuer'],
+ latzug:['latzug'],kabelrudern:['kabel'],facepull:['kabel'],pallof:['kabel'],aussenrot:['kabel'],reversefly:['butterfly'],hyper:['hyper'],rdl:['kh|kb'],suitcase:['kh|kb'],beinpresse:['beinpresse'],hipthrust:['bank','langhantel'],einarmrudern:['kh|kb','bank'],bulgarian:['kh|kb','bank']};
+const needOf=e=>NEED[e.id]||(e.mo==='kb'?['kb']:[]);
+const eqOk=(e,m)=>{const s=new Set(S.profile[m==='gym'?'eqGym':'eqHome']||[]);return needOf(e).every(n=>n.split('|').some(x=>s.has(x)))};
+// Übung im Modus m (home/gym) einplanbar? Kettlebell-Übungen (mo:'kb') gehen zuhause und im Gym
+const avail=(e,m)=>!S.profile.hidden.includes(e.id)&&(e.mo===m||e.mo==='kb')&&eqOk(e,m);
+
 // Muskeln: Name und Körperregion (für die Körperkarte)
 const MUSC={dnf:['Tiefe Halsbeuger','nacken'],nst:['Nackenstrecker','nacken'],trO:['Oberer Trapezmuskel','nacken'],trM:['Mittlerer Trapezmuskel','oruecken'],trU:['Unterer Trapezmuskel','oruecken'],rho:['Rautenmuskeln','oruecken'],
  dlH:['Hintere Schulter','schulter'],dlV:['Vordere Schulter','schulter'],dlS:['Seitliche Schulter','schulter'],rot:['Rotatorenmanschette','schulter'],ser:['Sägemuskel (Serratus)','seite'],lat:['Breiter Rückenmuskel (Latissimus)','lat'],
@@ -90,6 +107,7 @@ const MUS={katzekuh:[['ers','rec'],['obl','nst']],kinn:[['dnf'],['nst']],nicken:
  ringrudern:[['lat','rho'],['biz','dlH','trv']],ringeinarm:[['lat','rho'],['obl','biz','dlH']],ringfacepull:[['dlH','trM'],['rot','rho','trv']],ringy:[['trU'],['trM','dlH','trv']],ringscap:[['trU','lat'],['unt','ser']],ringrollout:[['trv','rec'],['lat','ser','dlV']],
  wandliegestuetz:[['pec','ser'],['tri','dlV','trv']],iyt:[['trU','trM'],['dlH','rho','ers']],kobra:[['ers'],['rec','pec']],welpe:[['lat','pec'],['ers']],einbeinbruecke:[['glm'],['ham','gld','ers']],goodmorning:[['ham','ers'],['glm']],
  kbswing:[['glm','ham'],['ers','trv','unt']],hipthrust:[['glm'],['ham','qua']],einarmrudern:[['lat','rho'],['biz','dlH','obl']],bulgarian:[['qua','glm'],['gld','add','ham']],aussenrot:[['rot'],['dlH','trM']],
+ kbdeadlift:[['glm','ham'],['ers','unt','qua']],kbhalo:[['dlS','trO'],['trv','unt']],kbgorilla:[['lat','rho'],['ers','biz','obl']],kbpress:[['dlV','dlS','tri'],['obl','trv','glm','ser']],kbsldl:[['glm','ham'],['gld','ers','obl']],kbmarsch:[['obl','trv'],['hfl','ql','gld']],
  nackenseit:[['trO'],['nst']],kopfhalb:[['nst','trO'],['dnf']],schulterkreis:[['trO','dlS'],['trM','rho']],armpendel:[['rot'],['dlH','trO']],nadeloehr:[['rho','dlH'],['trM','obl']],sitzdrehung:[['obl','ers'],['ql']],halbmond:[['obl','lat'],['ql','ser']],drehsitz:[['obl','glm'],['ers','pec']],
  hueftkreise:[['gld','hfl'],['ql','obl']],kniebrust:[['glm','ers'],['ham']],huefte9090:[['gld','glm'],['add','hfl']],schmetterling:[['add'],['gld','ers']],wadenwand:[['wad'],['hfl']],gelenkkreisen:[['unt','wad'],[]],bauchatmung:[['dia'],['trv']]};
 const musOf=e=>MUS[e.id]||[[],[]];
@@ -119,6 +137,8 @@ const fmtDate=d=>new Date(d).toLocaleDateString('de-DE',{weekday:'short',day:'nu
 let S={profile:{level:2,mode:'home',dur:'normal',goal:'skoliose',rest:1,rings:false,focus:[],name:'',hidden:[],weights:{},seed:0,updated:0},sessions:[]};
 try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);S.profile=Object.assign(S.profile,o.profile||{});S.sessions=o.sessions||[]}}catch(e){}
 
+if(!S.profile.eqHome)S.profile.eqHome=EQH.map(x=>x[0]).filter(k=>k!=='kb'&&(k!=='ringe'||S.profile.rings));
+if(!S.profile.eqGym)S.profile.eqGym=EQG.map(x=>x[0]);
 let db=null,uid=null;
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let profQ=Promise.resolve();
@@ -153,11 +173,11 @@ function planRelax(P,r,ok,F){
 function plan(){
   const P=S.profile,d=DUR[P.dur],hid=new Set(P.hidden);
   const r=rng(S.sessions.length*7+P.seed*13+(P.mode==='gym'?3:P.mode==='relax'?5:1));
-  const ok=e=>!hid.has(e.id)&&(!e.rg||P.rings);
+  const ok=e=>avail(e,'home')&&(e.mo!=='kb'||P.mode!=='gym'||eqOk(e,'gym'));
   if(P.mode==='relax')return planRelax(P,r,ok,new Set(P.focus||[]));
-  const home=EX.filter(e=>e.mo==='home'&&ok(e));
+  const home=EX.filter(e=>ok(e));
   const F=new Set(P.focus||[]);const warm=pickF(home.filter(e=>e.c==='mob'||e.c==='atem'),d.w,r,F);
-  const mainPool=(P.mode==='gym'?EX.filter(e=>e.mo==='gym'&&ok(e)):home.filter(e=>e.c==='kraft'||e.c==='stab'));
+  const mainPool=(P.mode==='gym'?EX.filter(e=>avail(e,'gym')):home).filter(e=>e.c==='kraft'||e.c==='stab');
   // mindestens eine Stabilitätsübung
   let main=pickF(mainPool,d.m,r,F);
   if(!main.some(e=>e.c==='stab')){const st=pick(mainPool.filter(e=>e.c==='stab'),1,r);if(st.length&&main.length)main[main.length-1]=st[0]}
@@ -173,9 +193,9 @@ const doseTxt=p=>p.ph==='rx'?p.v+' Sek.'+(p.e.s?' je Seite':''):p.sets+' × '+(p
 const MODEL={home:'Zuhause',gym:'Gym',relax:'Entspannen'};
 let cur=plan(),swapOpen=-1;
 // Einzelne Übung tauschen: Alternativen aus demselben Abschnitt der Einheit, Fokus-Regionen zuerst
-function poolFor(ph){const P=S.profile,hid=new Set(P.hidden),ok=e=>!hid.has(e.id)&&(!e.rg||P.rings),home=EX.filter(e=>e.mo==='home'&&ok(e));
+function poolFor(ph){const P=S.profile,ok=e=>avail(e,'home')&&(e.mo!=='kb'||P.mode!=='gym'||eqOk(e,'gym')),home=EX.filter(ok);
  if(ph==='rx')return EX.filter(e=>(e.c==='ent'||e.rx)&&ok(e));if(ph==='warm')return home.filter(e=>e.c==='mob'||e.c==='atem');if(ph==='cool')return home.filter(e=>e.c==='dehn');
- return P.mode==='gym'?EX.filter(e=>e.mo==='gym'&&ok(e)):home.filter(e=>e.c==='kraft'||e.c==='stab')}
+ return (P.mode==='gym'?EX.filter(e=>avail(e,'gym')):home).filter(e=>e.c==='kraft'||e.c==='stab')}
 function altsFor(i){const p=cur[i],used=new Set(cur.map(x=>x.e.id)),F=new Set(S.profile.focus||[]);const sc=e=>{const g=regOf(e);let v=0;for(const x of F){if(g.h.has(x))v+=2;else if(g.n.has(x))v+=1}return v};
  return poolFor(p.ph).filter(e=>!used.has(e.id)).map(e=>[e,sc(e)+(e.c===p.e.c?.5:0)]).sort((a,b)=>b[1]-a[1]||a[0].n.localeCompare(b[0].n,'de')).map(x=>x[0])}
 function swapTo(i,id){const p=cur[i],e=EX.find(x=>x.id===id);if(!e)return;let n;
@@ -454,6 +474,12 @@ hyper:{k:[{py:84,bp:150,lR:[105,6,105,6],lL:[105,6,105,6],aR:[40,-10,160,-45],aL
 rdl:{k:[{aR:[2,8,2,8],aL:[2,8,2,8],pin:'fR fL'},{bp:72,px:-24,lR:[95,5,90,5],lL:[95,5,90,5],aR:[48,6,48,6],aL:[48,6,48,6],pin:'fR fL'}],d:1.8,inv:1,p:'db',dbx:'lat'},
 pallof:{k:[{lR:[8,10,0,10],lL:[8,10,0,10],aR:[10,12,160,-28],aL:[10,12,160,-28],pin:'fR fL'},{lR:[8,10,0,10],lL:[8,10,0,10],aR:[90,-4,90,-4],aL:[90,-4,90,-4],pin:'fR fL'}],d:1.5,p:'cableside'},
 suitcase:{k:[{lR:[25,2,8,2],lL:[-20,2,-38,2],aR:[-15,8,-5,8],aL:[0,8,0,8]},{lR:[-20,2,-38,2],lL:[25,2,8,2],aR:[18,8,28,8],aL:[0,8,0,8]}],d:.6,cyc:1,loop:1,gait:1,p:'db1'},
+kbdeadlift:{k:[{lR:[0,8,0,8],lL:[0,8,0,8],aR:[4,-7,4,-7],aL:[4,-7,4,-7],pin:'fR fL'},{bp:60,px:-14,lR:[95,8,55,8],lL:[95,8,55,8],aR:[58,-7,58,-7],aL:[58,-7,58,-7],nf:-14,pin:'fR fL'}],d:1.8,inv:1,p:'kb'},
+kbhalo:{k:[{aR:[87,37,173,-68],aL:[87,37,173,-68]},{aR:[103,87,191,-45],aL:[107,-40,231,-23],nf:6},{aR:[51,136,142,-41],aL:[51,136,142,-41],nf:10},{aR:[107,-40,231,-23],aL:[103,87,191,-45],nf:6}],d:1.1,loop:1,cyc:1,slerp:1,p:'kbhalo'},
+kbgorilla:{k:[{bp:65,px:-12,lR:[85,20,55,20],lL:[85,20,55,20],aR:[65,6,65,6],aL:[65,6,65,6],nf:-20,pin:'fR fL'},{bp:65,px:-12,lR:[85,20,55,20],lL:[85,20,55,20],aR:[-25,10,85,0],aL:[65,6,65,6],nf:-20,st:-8,pin:'fR fL'},{bp:65,px:-12,lR:[85,20,55,20],lL:[85,20,55,20],aR:[65,6,65,6],aL:[65,6,65,6],nf:-20,pin:'fR fL'},{bp:65,px:-12,lR:[85,20,55,20],lL:[85,20,55,20],aR:[65,6,65,6],aL:[-25,10,85,0],nf:-20,st:8,pin:'fR fL'}],d:1.1,loop:1,p:'kbs'},
+kbpress:{k:[{pfL:85,py:49.9,lR:[80,6,0,6],lL:[-20,4,-80,4],aR:[10,42,90,-60],aL:[10,18,145,-25],pin:'fR'},{pfL:85,py:49.9,lR:[80,6,0,6],lL:[-20,4,-80,4],aR:[10,42,90,-60],aL:[172,8,172,8],pin:'fR'}],d:1.6,p:['pillow','kbL']},
+kbsldl:{k:[{aR:[10,30,10,30],aL:[0,6,0,6],lR:[4,4,0,4],lL:[0,4,0,4],pin:'fR'},{bp:75,lR:[78,4,62,4],lL:[-15,4,-15,4],aR:[75,30,75,30],aL:[75,6,75,6],nf:-24,pin:'fR'}],d:2,inv:1,pivot:'feet',p:'kbL'},
+kbmarsch:{k:[{aR:[8,16,140,-22],aL:[6,26,6,26],pin:'fR fL'},{aR:[8,16,140,-22],aL:[6,26,6,26],lL:[80,4,-10,4],pin:'fR'},{aR:[8,16,140,-22],aL:[6,26,6,26],lR:[80,4,-10,4],pin:'fL'},{aR:[8,16,140,-22],aL:[6,26,6,26],pin:'fR fL'}],d:.7,loop:1,cyc:1,p:'kbR'},
 goblet:{k:[{to:25,lR:[0,10,0,10],lL:[0,10,0,10],aR:[0,20,150,-30],aL:[0,20,150,-30],pin:'fR fL'},{to:25,bp:38,lR:[120,44,6,20],lL:[120,44,6,20],aR:[0,20,150,-30],aL:[0,20,150,-30],pin:'fR fL'}],d:1.8,inv:1,pivot:1,p:'kb'},
 beinpresse:{k:[{py:36,bp:-45,lR:[100,8,0,8],lL:[100,8,0,8],aR:[10,22,40,10],aL:[10,22,40,10]},{py:36,bp:-45,lR:[74,8,58,8],lL:[74,8,58,8],aR:[10,22,40,10],aL:[10,22,40,10]}],d:1.6,p:'sled',rail:1},
 plankball:{pivot:1,k:[{bp:82,pfR:10,pfL:10,aR:[84,2,175,4],aL:[84,2,175,4],lR:[0,4,0,4],lL:[0,4,0,4],pin:ALL},{bp:82,pfR:10,pfL:10,aR:[84,2,175,4],aL:[84,2,175,4],lR:[0,4,0,4],lL:[0,4,0,4],pin:ALL,nf:-4}],d:2.2,p:'mat'}
@@ -634,6 +660,8 @@ function propItems(s,f){
     case'bottles':for(const h of[f.hnR,f.hnL])seg(ad(h,[0,2,0]),ad(h,[0,-14,0]),3.6,'ac');break;
     case'db':case'db1':const ax=s.a.dbx==='lat'?ml(f.C[2],10):[10,0,0];for(const h of p==='db'?[f.hnR,f.hnL]:[f.hnL]){const g=ml(ad(h,f[h===f.hnR?'aR':'aL'][2]),.5);seg(sb(g,ax),ad(g,ax),1.8,'pr');ball(sb(g,ax),4.5,'br');ball(ad(g,ax),4.5,'br')}break;
     case'kb':ball(ad(hm,[6,-6,0]),8,'acb');break;
+    case'kbR':case'kbL':case'kbs':for(const hn of p==='kbR'?[f.hnR]:p==='kbL'?[f.hnL]:[f.hnR,f.hnL]){seg(hn,ad(hn,[0,-4,0]),1.4,'pr');ball(ad(hn,[0,-10,0]),7,'acb')}break;
+    case'kbhalo':ball(ad(hm,[0,7,0]),7.5,'acb');break;
     case'bench':{const z=A.O[2],ft=ml(ad(A.lR[2],A.lL[2]),.5);
       // Hüftpolster in der Hüftbeuge (Winkelhalbierende Rumpf/Oberschenkel der Startstellung), genau tangential an Rumpf und Oberschenkel
       const td=nm(sb(A.sp[4],A.O)),hd=nm(sb(A.lR[1],A.lR[0])),W2=Math.acos(Math.max(-1,Math.min(1,v3.dt(td,hd))));
@@ -705,12 +733,12 @@ const vidUrl=e=>'https://www.youtube.com/results?search_query='+encodeURICompone
 // Katalog
 let filt='alle';
 function renderCatalog(){
-  const fs=[['alle','Alle'],['home','Zuhause'],['gym','Gym'],...Object.entries(CAT),...((S.profile.focus||[]).length?[['fokus','Mein Fokus']]:[])];
+  const fs=[['alle','Alle'],['home','Zuhause'],['gym','Gym'],['kb','Kettlebell'],['vorh','Mit meiner Ausrüstung'],...Object.entries(CAT),...((S.profile.focus||[]).length?[['fokus','Mein Fokus']]:[])];
   $('#filters').innerHTML=fs.map(([k,l])=>`<button data-f="${k}" aria-pressed="${filt===k}">${l}</button>`).join('');
   const q=$('#q').value.trim().toLowerCase(),hid=new Set(S.profile.hidden);
   const FF=new Set(S.profile.focus||[]),inF=e=>{const g=regOf(e);for(const x of FF)if(g.h.has(x)||g.n.has(x))return true;return false};
-  const list=EX.filter(e=>(filt==='alle'||e.mo===filt||e.c===filt||(filt==='fokus'&&inF(e)))&&(!q||(e.n+' '+e.eq).toLowerCase().includes(q)));
-  $('#exList').innerHTML=list.map(e=>{const d=dose(e,S.profile.level);return`<div class="card ex ${hid.has(e.id)?'off':''}"><span class="tag">${e.mo==='gym'?'Gym':'Zuhause'}</span><span class="tag">${CAT[e.c]}</span>${e.rg?'<span class="tag">Ringe</span>':''}<h3>${esc(e.n)}</h3><small class="muted">${esc(e.eq)}</small><div class="figbox">${figTag(e.id)}</div><div class="musrow">${bodyMap({small:1,...regOf(e)})}${musTxt(e)}</div><a class="vid" href="${vidUrl(e)}" target="_blank" rel="noopener">Video-Anleitungen ansehen ↗</a><ul class="cues">${e.cu.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><div class="row"><small>Bei deinem Level: ${doseTxt({e,...d})}${e.rg?'<br>'+ringTxt(e,S.profile.level):''}</small><button data-hide="${e.id}" style="min-height:40px;padding:6px 12px">${hid.has(e.id)?'Einblenden':'Ausblenden'}</button></div></div>`}).join('');
+  const list=EX.filter(e=>(filt==='alle'||e.mo===filt||e.c===filt||(filt==='fokus'&&inF(e))||(filt==='vorh'&&(eqOk(e,e.mo==='gym'?'gym':'home')||(e.mo==='kb'&&eqOk(e,'gym')))))&&(!q||(e.n+' '+e.eq).toLowerCase().includes(q)));
+  $('#exList').innerHTML=list.map(e=>{const d=dose(e,S.profile.level);return`<div class="card ex ${hid.has(e.id)?'off':''}"><span class="tag">${e.mo==='gym'?'Gym':e.mo==='kb'?'Kettlebell':'Zuhause'}</span><span class="tag">${CAT[e.c]}</span>${e.rg?'<span class="tag">Ringe</span>':''}${eqOk(e,e.mo==='gym'?'gym':'home')||(e.mo==='kb'&&eqOk(e,'gym'))?'':'<span class="tag" style="opacity:.7">Ausrüstung fehlt</span>'}<h3>${esc(e.n)}</h3><small class="muted">${esc(e.eq)}</small><div class="figbox">${figTag(e.id)}</div><div class="musrow">${bodyMap({small:1,...regOf(e)})}${musTxt(e)}</div><a class="vid" href="${vidUrl(e)}" target="_blank" rel="noopener">Video-Anleitungen ansehen ↗</a><ul class="cues">${e.cu.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><div class="row"><small>Bei deinem Level: ${doseTxt({e,...d})}${e.rg?'<br>'+ringTxt(e,S.profile.level):''}</small><button data-hide="${e.id}" style="min-height:40px;padding:6px 12px">${hid.has(e.id)?'Einblenden':'Ausblenden'}</button></div></div>`}).join('');
   $('#catViews').innerHTML=viewBtns();figMount($('#exList'));document.querySelectorAll('.views').forEach(markViews);
 }
 $('#filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;renderCatalog()};
@@ -719,7 +747,7 @@ $('#exList').onclick=e=>{const b=e.target.closest('[data-hide]');if(!b)return;co
 
 // Profil
 function renderProfile(){
-  const P=S.profile;$('#pName').value=P.name||'';$('#pGoal').value=P.goal;$('#pLvl').value=P.level;$('#pLvlTxt').textContent='Level '+P.level.toFixed(1).replace('.',',');$('#pRest').value=String(P.rest);$('#pRings').value=P.rings?'1':'0';
+  const P=S.profile;$('#pName').value=P.name||'';$('#pGoal').value=P.goal;$('#pLvl').value=P.level;$('#pLvlTxt').textContent='Level '+P.level.toFixed(1).replace('.',',');$('#pRest').value=String(P.rest);renderEq();
   $('#syncInfo').textContent=db?'Deine Daten werden privat in deinem Claude-Konto gespeichert und sind auf allen Geräten verfügbar.':'Deine Daten werden in diesem Browser gespeichert.';
 }
 $('#pName').onchange=e=>{S.profile.name=e.target.value.trim().slice(0,40);saveProfile()};
@@ -727,7 +755,8 @@ $('#pGoal').onchange=e=>{S.profile.goal=e.target.value;saveProfile()};
 $('#pLvl').oninput=e=>{S.profile.level=+e.target.value;$('#pLvlTxt').textContent='Level '+S.profile.level.toFixed(1).replace('.',',')};
 $('#pLvl').onchange=()=>{saveProfile();cur=plan()};
 $('#pRest').onchange=e=>{S.profile.rest=+e.target.value;saveProfile()};
-$('#pRings').onchange=e=>{S.profile.rings=e.target.value==='1';saveProfile();cur=plan();swapOpen=-1;renderTraining()};
+function renderEq(){const P=S.profile;for(const[m,L]of[['eqHome',EQH],['eqGym',EQG]]){const s=new Set(P[m]);$('#'+m).innerHTML=L.map(([k,l])=>`<button data-eq="${k}" aria-pressed="${s.has(k)}">${l}</button>`).join('')}}
+for(const m of['eqHome','eqGym'])$('#'+m).onclick=e=>{const b=e.target.closest('[data-eq]');if(!b)return;const a=S.profile[m],k=b.dataset.eq,i=a.indexOf(k);i<0?a.push(k):a.splice(i,1);if(m==='eqHome')S.profile.rings=a.includes('ringe');saveProfile();renderEq();cur=plan();swapOpen=-1;renderTraining();renderCatalog()};
 $('#bkSave').onclick=backupSave;$('#bkLoad').onclick=()=>$('#bkFile').click();$('#bkFile').onchange=e=>{const f=e.target.files[0];if(f)backupLoad(f);e.target.value=''};
 $('#reset').onclick=()=>{$('#resetAsk').innerHTML=' <button id="resetYes" class="ghost">Ja, wirklich löschen</button>'};
 $('#resetAsk').onclick=async e=>{if(e.target.id!=='resetYes')return;const old=S.sessions;S.sessions=[];S.profile.level=2;S.profile.weights={};saveProfile();if(db)for(const s of old)db.doc('data/users/'+uid+'/s_'+s.id).delete().catch(()=>{});$('#resetAsk').textContent=' Zurückgesetzt.';cur=plan();swapOpen=-1;renderAll()};
