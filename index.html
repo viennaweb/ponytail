@@ -39,6 +39,7 @@
           <h3 id="planTitle">Deine Einheit heute</h3>
           <button class="ghost" id="shuffle" style="min-height:36px;padding:4px 12px;font-size:14px">Neu mischen</button>
         </div>
+        <small id="condTxt" class="muted"></small>
         <ol id="planList"></ol>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
           <button class="big" id="start">Einheit starten</button>
@@ -91,7 +92,7 @@
   <section class="band"><div class="wrap" style="max-width:720px">
     <h2>Profil</h2>
     <div class="field"><label for="pName">Dein Name (optional)</label><input id="pName" style="border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;font-size:16px"></div>
-    <div class="field"><label for="pGoal">Schwerpunkt</label><select id="pGoal"><option value="haltung">Haltung allgemein</option><option value="skoliose">Skoliose</option><option value="buero">Viel Sitzen / Büro</option></select></div>
+    <div class="card" style="margin:14px 0" id="condCard"><h3>Beschwerden und Ziele</h3><p class="muted">Wähle aus, was auf dich zutrifft. Ponytail plant dann bevorzugt passende Übungen ein und lässt ungeeignete weg.</p><div id="condSel"></div><div id="condHints"></div></div>
     <div class="field"><label for="pLvl">Aktuelles Level (1 bis 10)</label><input id="pLvl" type="range" min="1" max="10" step="0.1"><span class="muted" id="pLvlTxt"></span></div>
     <div class="field"><label for="pRest">Pause zwischen Sätzen</label><select id="pRest"><option value="0.7">Kurz</option><option value="1">Normal</option><option value="1.5">Lang</option></select></div>
     <div class="card" style="margin-top:18px" id="eqCard"><h3>Meine Ausrüstung</h3><p class="muted">Tippe an, was du hast. Ponytail plant nur Übungen ein, für die deine Ausrüstung reicht. Wand, Boden und Matte setzt die App immer voraus.</p><h3 style="font-size:16px;margin-top:14px">Zuhause</h3><div class="filters" id="eqHome"></div><h3 style="font-size:16px">Gym</h3><div class="filters" id="eqGym"></div></div>

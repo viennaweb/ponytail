@@ -88,7 +88,38 @@ const NEED={bauchkopf:['handtuch'],handtuch:['handtuch','tuer'],besen:['besen'],
 const needOf=e=>NEED[e.id]||(e.mo==='kb'?['kb']:[]);
 const eqOk=(e,m)=>{const s=new Set(S.profile[m==='gym'?'eqGym':'eqHome']||[]);return needOf(e).every(n=>n.split('|').some(x=>s.has(x)))};
 // Übung im Modus m (home/gym) einplanbar? Kettlebell-Übungen (mo:'kb') gehen zuhause und im Gym
-const avail=(e,m)=>!S.profile.hidden.includes(e.id)&&(e.mo===m||e.mo==='kb')&&eqOk(e,m);
+const avail=(e,m)=>!S.profile.hidden.includes(e.id)&&!condAv().has(e.id)&&(e.mo===m||e.mo==='kb')&&eqOk(e,m);
+
+// Beschwerden und Ziele: bevorzugte Übungen (pr), ungeeignete Übungen (av, werden nicht eingeplant), Hinweis (hi)
+const CONDG=[['ruecken','Rücken'],['nacken','Nacken und Schultern'],['huefte','Becken und Hüfte'],['knie','Knie und Füße'],['allg','Allgemein']];
+const COND={
+ haltung:{g:'ruecken',l:'Haltung allgemein',pr:'wandengel ytw buch birddog kinn brustdehn',av:'',hi:''},
+ skoliose:{g:'ruecken',l:'Skoliose',pr:'seitstuetz suitcase kbmarsch kbpress birddog atem360 pallof halbmond deadbug',av:'',hi:'Einseitige Übungen immer auf beiden Seiten. Für gezielte Skoliose-Therapie (z. B. Schroth) mit der Physiotherapie absprechen.'},
+ kreuz:{g:'ruecken',l:'Kreuzschmerzen',pr:'birddog deadbug bruecke katzekuh seitstuetz hueftbeuger kniebrust atem360',av:'',hi:'Bewegung hilft bei unspezifischem Kreuzschmerz meist besser als Schonung. Bei Taubheit, Lähmung oder Blasenproblemen sofort ärztlich abklären.'},
+ rund:{g:'ruecken',l:'Rundrücken',pr:'buch wandengel ytw iyt brustdehn besen facepull ringy kobra nadeloehr buchoffen reversefly',av:'',hi:''},
+ hohlkreuz:{g:'ruecken',l:'Hohlkreuz',pr:'deadbug hueftbeuger bruecke kind kniebrust plankball hipthrust',av:'kobra hyper',hi:'Bauch und Gesäß kräftigen, Hüftbeuger dehnen. Starke Rückbeugen werden weggelassen.'},
+ bandscheibe:{g:'ruecken',l:'Bandscheibenvorfall (abgeklärt)',pr:'birddog deadbug seitstuetz bruecke plankball atem360 wandsitz',av:'kbswing rdl goodmorning kbdeadlift kbgorilla hyper rucksack drehsitz sitzdrehung kbsldl',av2:1,hi:'Nur nach ärztlicher Abklärung trainieren. Belastetes Vorbeugen und Drehen wird weggelassen. Bei Schmerzen ins Bein sofort abbrechen.'},
+ handynacken:{g:'nacken',l:'Handynacken / Kopf nach vorn',pr:'kinn nicken kopfheben isonacken bauchkopf vfnacken wandengel brustdehn',av:'',hi:''},
+ verspannung:{g:'nacken',l:'Nackenverspannung / Spannungskopfschmerz',pr:'nackenseit kopfhalb schulterkreis kinn atem360 bauchatmung facepull ytw',av:'',hi:'Tipp: Der Modus „Entspannen“ passt gut an verspannten Tagen.'},
+ impingement:{g:'nacken',l:'Schulter-Impingement',pr:'aussenrot facepull ringfacepull ytw wandengel ringscap armpendel flaschen',av:'kbpress kbhalo besen ringy',hi:'Arme nur im schmerzfreien Bereich bewegen. Überkopf-Übungen werden weggelassen.'},
+ schultern:{g:'nacken',l:'Nach vorn gerollte Schultern',pr:'brustdehn facepull reversefly ytw wandengel ringrudern flaschen buchoffen',av:'',hi:''},
+ becken:{g:'huefte',l:'Beckenschiefstand (funktionell)',pr:'seitstuetz einbeinbruecke kbsldl bulgarian hueftkreise huefte9090 suitcase',av:'',hi:'Ein echter Beinlängenunterschied lässt sich nicht wegtrainieren. Das bitte orthopädisch abklären.'},
+ hueftbeugerK:{g:'huefte',l:'Verkürzte Hüftbeuger (viel Sitzen)',pr:'hueftbeuger bruecke hipthrust einbeinbruecke huefte9090',av:'',hi:''},
+ buero:{g:'huefte',l:'Viel Sitzen / Büro',pr:'hueftbeuger brustdehn kinn wandengel buchoffen bruecke sitzdrehung',av:'',hi:''},
+ isg:{g:'huefte',l:'ISG-Beschwerden',pr:'bruecke deadbug birddog seitstuetz kniebrust atem360',av:'bulgarian kbswing',hi:'Große einseitige Belastungen werden zunächst weggelassen.'},
+ hueftarth:{g:'huefte',l:'Beginnende Hüftarthrose',pr:'bruecke hueftkreise schmetterling huefte9090 einbeinbruecke wandsitz gelenkkreisen',av:'kbswing bulgarian',hi:'Regelmäßige, schmerzarme Bewegung tut dem Gelenk gut. Stoß- und Sprungbelastung gibt es nicht.'},
+ knie:{g:'knie',l:'Patellaspitze / Läuferknie',pr:'wandsitz einbeinbruecke bruecke hueftkreise seitstuetz wadenwand',av:'bulgarian goblet',hi:'Tiefe Kniebeugen werden zunächst weggelassen. Die Kniebelastung bitte langsam steigern.'},
+ kniearth:{g:'knie',l:'Kniearthrose',pr:'wandsitz bruecke beinpresse gelenkkreisen wadenwand einbeinbruecke',av:'bulgarian kbswing goblet',hi:''},
+ xo:{g:'knie',l:'X- / O-Beine (funktionell)',pr:'seitstuetz einbeinbruecke wandsitz goblet hueftkreise kbsldl',av:'',hi:''},
+ fuss:{g:'knie',l:'Senk- / Spreizfuß',pr:'gelenkkreisen wadenwand kbsldl einbeinbruecke kbmarsch',av:'',hi:'Barfuß üben stärkt die Fußmuskeln. Eigene Fußübungen gibt es in der App noch nicht.'},
+ osteoporose:{g:'allg',l:'Osteoporose',pr:'wandsitz rucksack suitcase kbmarsch birddog bruecke wandengel kbsldl',av:'kbswing drehsitz sitzdrehung katzekuh kniebrust nadeloehr kind goodmorning kbgorilla',hi:'Kraft- und Gleichgewichtstraining stärkt die Knochen. Starkes Vorbeugen und Drehen der Wirbelsäule wird weggelassen. Bitte mit der Ärztin oder dem Arzt absprechen.'},
+ gleichgewicht:{g:'allg',l:'Gleichgewicht / Sturzvorbeugung',pr:'kbsldl einbeinbruecke kbmarsch birddog hueftkreise suitcase wandsitz',av:'',hi:'Bei Einbeinübungen eine Wand oder Stuhllehne in Reichweite haben.'},
+ beckenboden:{g:'allg',l:'Beckenboden',pr:'atem360 bauchatmung bruecke deadbug huefte9090',av:'',hi:'Gezieltes Beckenbodentraining zeigt dir am besten eine Physiotherapie. Die App unterstützt mit Atmung und Rumpfübungen.'},
+ beweglich:{g:'allg',l:'Steifheit / Beweglichkeit',pr:'katzekuh buchoffen nadeloehr huefte9090 schulterkreis halbmond kbhalo welpe hueftkreise',av:'',hi:'Tipp: Der Modus „Entspannen“ ist genau dafür gemacht.'}};
+const condList=()=>(S.profile.cond||[]).filter(k=>COND[k]);
+const condSet=f=>{const s=new Set();for(const k of condList())for(const id of COND[k][f].split(' '))if(id)s.add(id);return s};
+const condAv=()=>condSet('av'),condPr=()=>condSet('pr');
+const condWhy=id=>condList().filter(k=>COND[k].av.split(' ').includes(id)).map(k=>COND[k].l);
 
 // Muskeln: Name und Körperregion (für die Körperkarte)
 const MUSC={dnf:['Tiefe Halsbeuger','nacken'],nst:['Nackenstrecker','nacken'],trO:['Oberer Trapezmuskel','nacken'],trM:['Mittlerer Trapezmuskel','oruecken'],trU:['Unterer Trapezmuskel','oruecken'],rho:['Rautenmuskeln','oruecken'],
@@ -134,11 +165,12 @@ const pad=n=>String(n).padStart(2,'0');
 const dayKey=d=>{d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const fmtDate=d=>new Date(d).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
 
-let S={profile:{level:2,mode:'home',dur:'normal',goal:'skoliose',rest:1,rings:false,focus:[],name:'',hidden:[],weights:{},seed:0,updated:0},sessions:[]};
+let S={profile:{level:2,mode:'home',dur:'normal',goal:'skoliose',cond:['skoliose'],rest:1,rings:false,focus:[],name:'',hidden:[],weights:{},seed:0,updated:0},sessions:[]};
 try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);S.profile=Object.assign(S.profile,o.profile||{});S.sessions=o.sessions||[]}}catch(e){}
 
 if(!S.profile.eqHome)S.profile.eqHome=EQH.map(x=>x[0]).filter(k=>k!=='kb'&&(k!=='ringe'||S.profile.rings));
 if(!S.profile.eqGym)S.profile.eqGym=EQG.map(x=>x[0]);
+if(!S.profile.cond)S.profile.cond=S.profile.goal==='skoliose'?['skoliose']:S.profile.goal==='buero'?['buero']:['haltung'];
 let db=null,uid=null;
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let profQ=Promise.resolve();
@@ -159,7 +191,7 @@ function backupLoad(file){const rd=new FileReader();rd.onload=()=>{let o;try{o=J
 // Auswahl
 function rng(seed){let x=seed*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280}}
 // Fokus-Regionen: Übungen mit passender Haupt- (2) oder Nebenregion (1) zuerst
-function pickF(pool,n,r,F){if(!F||!F.size)return pick(pool,n,r);const sc=e=>{const g=regOf(e);let v=0;for(const x of F){if(g.h.has(x))v+=2;else if(g.n.has(x))v+=1}return v};const a=pick(pool,pool.length,r).map(e=>[e,sc(e)]);a.sort((x,y)=>y[1]-x[1]);return a.slice(0,n).map(x=>x[0])}
+function pickF(pool,n,r,F){const PR=condPr();if((!F||!F.size)&&!PR.size)return pick(pool,n,r);F=F||new Set();const sc=e=>{const g=regOf(e);let v=PR.has(e.id)?2.5+r()*1.5:0;for(const x of F){if(g.h.has(x))v+=2;else if(g.n.has(x))v+=1}return v};const a=pick(pool,pool.length,r).map(e=>[e,sc(e)]);a.sort((x,y)=>y[1]-x[1]);return a.slice(0,n).map(x=>x[0])}
 function pick(pool,n,r){const a=pool.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)}
 function dose(e,L){const f=(L-1)/9;const v=Math.round(e.b+(e.m-e.b)*f);const sets=L<3.5?2:3;return{v:e.t==='h'?Math.round(v/5)*5:v,sets}}
 // Entspannen: ruhiger Fluss ohne Sätze, sortiert vom Stand zum Liegen, Bauchatmung als Abschluss
@@ -196,7 +228,7 @@ let cur=plan(),swapOpen=-1;
 function poolFor(ph){const P=S.profile,ok=e=>avail(e,'home')&&(e.mo!=='kb'||P.mode!=='gym'||eqOk(e,'gym')),home=EX.filter(ok);
  if(ph==='rx')return EX.filter(e=>(e.c==='ent'||e.rx)&&ok(e));if(ph==='warm')return home.filter(e=>e.c==='mob'||e.c==='atem');if(ph==='cool')return home.filter(e=>e.c==='dehn');
  return (P.mode==='gym'?EX.filter(e=>avail(e,'gym')):home).filter(e=>e.c==='kraft'||e.c==='stab')}
-function altsFor(i){const p=cur[i],used=new Set(cur.map(x=>x.e.id)),F=new Set(S.profile.focus||[]);const sc=e=>{const g=regOf(e);let v=0;for(const x of F){if(g.h.has(x))v+=2;else if(g.n.has(x))v+=1}return v};
+function altsFor(i){const p=cur[i],used=new Set(cur.map(x=>x.e.id)),F=new Set(S.profile.focus||[]),PR=condPr();const sc=e=>{const g=regOf(e);let v=PR.has(e.id)?2.5:0;for(const x of F){if(g.h.has(x))v+=2;else if(g.n.has(x))v+=1}return v};
  return poolFor(p.ph).filter(e=>!used.has(e.id)).map(e=>[e,sc(e)+(e.c===p.e.c?.5:0)]).sort((a,b)=>b[1]-a[1]||a[0].n.localeCompare(b[0].n,'de')).map(x=>x[0])}
 function swapTo(i,id){const p=cur[i],e=EX.find(x=>x.id===id);if(!e)return;let n;
  if(p.ph==='rx'){const s=RXS[S.profile.dur]||50;n={e,ph:'rx',sets:1,v:e.id==='bauchatmung'?s*2:(e.s?s-15:s)}}
@@ -211,7 +243,7 @@ function renderTraining(){
   $('#heroMeta').innerHTML=`<span><b>${st.streak}</b>Tage in Folge</span><span><b>${st.n}</b>Einheiten</span><span><b>${st.week}</b>diese Woche</span>`;
   $('#lvlTxt').textContent='Level '+P.level.toFixed(1).replace('.',',')+' von 10';
   $('#lvlBar').style.width=(P.level*10)+'%';
-  $('#planTitle').textContent=MODEL[P.mode]+' · '+DUR[P.dur].l;
+  $('#planTitle').textContent=MODEL[P.mode]+' · '+DUR[P.dur].l;$('#condTxt').textContent=condList().length?'Angepasst an: '+condList().map(k=>COND[k].l).join(', '):'';
   $('#planList').innerHTML=cur.map((p,i)=>`<li><span class="dot c-${p.e.c}"></span><span class="exn" data-ex="${i}" role="button" tabindex="0" aria-label="${esc(p.e.n)}: Beschreibung öffnen"><b>${esc(p.e.n)}</b><br><small>${doseTxt(p)} · ${CAT[p.e.c]} · ${esc(p.e.eq)}</small></span><span><button class="sw" data-sw="${i}" aria-expanded="${swapOpen===i}" aria-label="${esc(p.e.n)} tauschen">Tauschen</button></span></li>${swapOpen===i?`<li class="alt"><div class="altl">${altsFor(i).map(e=>`<button data-pick="${e.id}"><b>${esc(e.n)}</b> <small>${CAT[e.c]}</small></button>`).join('')||'<small class="muted">Keine passende Alternative.</small>'}</div></li>`:''}`).join('');
   $('#planMins').textContent='etwa '+estMins(cur)+' Minuten';
   const F=new Set(P.focus||[]);$('#focusMap').innerHTML=bodyMap({tap:1,sel:F});
@@ -733,12 +765,12 @@ const vidUrl=e=>'https://www.youtube.com/results?search_query='+encodeURICompone
 // Katalog
 let filt='alle';
 function renderCatalog(){
-  const fs=[['alle','Alle'],['home','Zuhause'],['gym','Gym'],['kb','Kettlebell'],['vorh','Mit meiner Ausrüstung'],...Object.entries(CAT),...((S.profile.focus||[]).length?[['fokus','Mein Fokus']]:[])];
+  const fs=[['alle','Alle'],['home','Zuhause'],['gym','Gym'],['kb','Kettlebell'],['vorh','Mit meiner Ausrüstung'],...(condList().length?[['cond','Für meine Beschwerden']]:[]),...Object.entries(CAT),...((S.profile.focus||[]).length?[['fokus','Mein Fokus']]:[])];
   $('#filters').innerHTML=fs.map(([k,l])=>`<button data-f="${k}" aria-pressed="${filt===k}">${l}</button>`).join('');
   const q=$('#q').value.trim().toLowerCase(),hid=new Set(S.profile.hidden);
   const FF=new Set(S.profile.focus||[]),inF=e=>{const g=regOf(e);for(const x of FF)if(g.h.has(x)||g.n.has(x))return true;return false};
-  const list=EX.filter(e=>(filt==='alle'||e.mo===filt||e.c===filt||(filt==='fokus'&&inF(e))||(filt==='vorh'&&(eqOk(e,e.mo==='gym'?'gym':'home')||(e.mo==='kb'&&eqOk(e,'gym')))))&&(!q||(e.n+' '+e.eq).toLowerCase().includes(q)));
-  $('#exList').innerHTML=list.map(e=>{const d=dose(e,S.profile.level);return`<div class="card ex ${hid.has(e.id)?'off':''}"><span class="tag">${e.mo==='gym'?'Gym':e.mo==='kb'?'Kettlebell':'Zuhause'}</span><span class="tag">${CAT[e.c]}</span>${e.rg?'<span class="tag">Ringe</span>':''}${eqOk(e,e.mo==='gym'?'gym':'home')||(e.mo==='kb'&&eqOk(e,'gym'))?'':'<span class="tag" style="opacity:.7">Ausrüstung fehlt</span>'}<h3>${esc(e.n)}</h3><small class="muted">${esc(e.eq)}</small><div class="figbox">${figTag(e.id)}</div><div class="musrow">${bodyMap({small:1,...regOf(e)})}${musTxt(e)}</div><a class="vid" href="${vidUrl(e)}" target="_blank" rel="noopener">Video-Anleitungen ansehen ↗</a><ul class="cues">${e.cu.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><div class="row"><small>Bei deinem Level: ${doseTxt({e,...d})}${e.rg?'<br>'+ringTxt(e,S.profile.level):''}</small><button data-hide="${e.id}" style="min-height:40px;padding:6px 12px">${hid.has(e.id)?'Einblenden':'Ausblenden'}</button></div></div>`}).join('');
+  const list=EX.filter(e=>(filt==='alle'||e.mo===filt||e.c===filt||(filt==='fokus'&&inF(e))||(filt==='cond'&&condPr().has(e.id)&&!condAv().has(e.id))||(filt==='vorh'&&(eqOk(e,e.mo==='gym'?'gym':'home')||(e.mo==='kb'&&eqOk(e,'gym')))))&&(!q||(e.n+' '+e.eq).toLowerCase().includes(q)));
+  $('#exList').innerHTML=list.map(e=>{const d=dose(e,S.profile.level);return`<div class="card ex ${hid.has(e.id)?'off':''}"><span class="tag">${e.mo==='gym'?'Gym':e.mo==='kb'?'Kettlebell':'Zuhause'}</span><span class="tag">${CAT[e.c]}</span>${e.rg?'<span class="tag">Ringe</span>':''}${eqOk(e,e.mo==='gym'?'gym':'home')||(e.mo==='kb'&&eqOk(e,'gym'))?'':'<span class="tag" style="opacity:.7">Ausrüstung fehlt</span>'}${condAv().has(e.id)?`<span class="tag" style="background:var(--warn);color:#fff">Nicht eingeplant: ${esc(condWhy(e.id).join(', '))}</span>`:condPr().has(e.id)?'<span class="tag">Passt zu deinen Beschwerden</span>':''}<h3>${esc(e.n)}</h3><small class="muted">${esc(e.eq)}</small><div class="figbox">${figTag(e.id)}</div><div class="musrow">${bodyMap({small:1,...regOf(e)})}${musTxt(e)}</div><a class="vid" href="${vidUrl(e)}" target="_blank" rel="noopener">Video-Anleitungen ansehen ↗</a><ul class="cues">${e.cu.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><div class="row"><small>Bei deinem Level: ${doseTxt({e,...d})}${e.rg?'<br>'+ringTxt(e,S.profile.level):''}</small><button data-hide="${e.id}" style="min-height:40px;padding:6px 12px">${hid.has(e.id)?'Einblenden':'Ausblenden'}</button></div></div>`}).join('');
   $('#catViews').innerHTML=viewBtns();figMount($('#exList'));document.querySelectorAll('.views').forEach(markViews);
 }
 $('#filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;renderCatalog()};
@@ -747,11 +779,13 @@ $('#exList').onclick=e=>{const b=e.target.closest('[data-hide]');if(!b)return;co
 
 // Profil
 function renderProfile(){
-  const P=S.profile;$('#pName').value=P.name||'';$('#pGoal').value=P.goal;$('#pLvl').value=P.level;$('#pLvlTxt').textContent='Level '+P.level.toFixed(1).replace('.',',');$('#pRest').value=String(P.rest);renderEq();
+  const P=S.profile;$('#pName').value=P.name||'';renderCond();$('#pLvl').value=P.level;$('#pLvlTxt').textContent='Level '+P.level.toFixed(1).replace('.',',');$('#pRest').value=String(P.rest);renderEq();
   $('#syncInfo').textContent=db?'Deine Daten werden privat in deinem Claude-Konto gespeichert und sind auf allen Geräten verfügbar.':'Deine Daten werden in diesem Browser gespeichert.';
 }
 $('#pName').onchange=e=>{S.profile.name=e.target.value.trim().slice(0,40);saveProfile()};
-$('#pGoal').onchange=e=>{S.profile.goal=e.target.value;saveProfile()};
+function renderCond(){const s=new Set(condList());$('#condSel').innerHTML=CONDG.map(([g,gl])=>`<h3 style="font-size:16px;margin-top:12px">${gl}</h3><div class="filters" style="margin:8px 0">${Object.entries(COND).filter(([k,c])=>c.g===g).map(([k,c])=>`<button data-cond="${k}" aria-pressed="${s.has(k)}">${c.l}</button>`).join('')}</div>`).join('');
+ const hs=condList().filter(k=>COND[k].hi);$('#condHints').innerHTML=hs.length?`<div class="note" style="margin-top:12px">${hs.map(k=>`<p style="margin:4px 0"><b>${COND[k].l}:</b> ${COND[k].hi}</p>`).join('')}</div>`:''}
+$('#condSel').onclick=e=>{const b=e.target.closest('[data-cond]');if(!b)return;const a=S.profile.cond=S.profile.cond||[],k=b.dataset.cond,i=a.indexOf(k);i<0?a.push(k):a.splice(i,1);saveProfile();renderCond();cur=plan();swapOpen=-1;renderTraining();renderCatalog()};
 $('#pLvl').oninput=e=>{S.profile.level=+e.target.value;$('#pLvlTxt').textContent='Level '+S.profile.level.toFixed(1).replace('.',',')};
 $('#pLvl').onchange=()=>{saveProfile();cur=plan()};
 $('#pRest').onchange=e=>{S.profile.rest=+e.target.value;saveProfile()};
