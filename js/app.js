@@ -78,12 +78,21 @@ const EX=[
 {id:'kbpress',n:'Einarmiges Drücken im Halbknien',mo:'kb',c:'stab',t:'r',b:5,m:10,s:1,eq:'Kettlebell und Kissen',w:1,cu:['Halber Kniestand, Kettlebell auf der Seite des hinteren Knies in Schulterhöhe','Gesäß anspannen, Bauch fest, Becken gerade','Kettlebell senkrecht über den Kopf drücken, ohne zur Seite zu kippen','Langsam zurück in die Ausgangsposition']},
 {id:'kbsldl',n:'Einbeiniges Kreuzheben',mo:'kb',c:'stab',t:'r',b:5,m:10,s:1,eq:'Kettlebell',w:1,cu:['Auf einem Bein stehen, Kettlebell in der Gegenhand','Oberkörper nach vorn neigen, freies Bein streckt sich nach hinten','Becken bleibt waagerecht, nicht aufdrehen','Über das Gesäß des Standbeins aufrichten']},
 {id:'kbmarsch',n:'Kettlebell-Marsch in Rack-Position',mo:'kb',c:'stab',t:'h',b:20,m:45,s:1,eq:'Kettlebell',w:1,cu:['Kettlebell auf einer Seite vor der Schulter halten','Aufrecht stehen, nicht zur Seite lehnen','Langsam auf der Stelle marschieren, Knie bis Hüfthöhe','Nach der Zeit die Seite wechseln']},
+{id:'muschel',n:'Muschel (Clamshell)',mo:'home',c:'kraft',t:'r',b:8,m:20,s:1,eq:'Matte',cu:['Seitlage, Hüfte und Knie gebeugt, Füße zusammen','Becken bleibt senkrecht, nicht nach hinten kippen','Oberes Knie öffnen, Füße bleiben aneinander','Langsam schließen']},
+{id:'seitbein',n:'Seitliches Beinheben',mo:'home',c:'kraft',t:'r',b:8,m:16,s:1,eq:'Matte',cu:['Seitlage, unteres Bein gebeugt, oberes gestreckt','Zehen zeigen nach vorn, nicht zur Decke','Oberes Bein langsam heben, leicht hinter der Körperlinie','Becken bleibt ruhig']},
+{id:'stepdown',n:'Step-down von der Stufe',mo:'home',c:'kraft',t:'r',b:5,m:12,s:1,eq:'Treppenstufe',cu:['Auf einer Stufe stehen, ein Fuß über der Kante','Standbein langsam beugen, bis die Ferse des freien Beins den Boden antippt','Knie zeigt über die Zehen, nicht nach innen','Hände an die Hüfte oder ans Geländer']},
+{id:'wadenheben',n:'Wadenheben an der Wand',mo:'home',c:'kraft',t:'r',b:10,m:25,eq:'Wand',cu:['Hände an die Wand, Füße hüftbreit','Langsam auf die Zehenspitzen hochdrücken','Oben kurz halten, Gewicht über dem Großzeh','Langsam absenken, schwerer: auf einem Bein']},
+{id:'kurzerfuss',n:'Kurzer Fuß (Fußgewölbe)',mo:'home',c:'stab',t:'h',b:15,m:40,eq:'Stuhl',cu:['Aufrecht sitzen, Füße flach auf dem Boden','Großzehenballen Richtung Ferse ziehen, ohne die Zehen zu krallen','Das Längsgewölbe hebt sich leicht','Halten, ruhig weiteratmen, später im Stehen üben']},
+{id:'einbeinstand',n:'Einbeinstand',mo:'home',c:'stab',t:'h',b:20,m:45,s:1,eq:'ohne',cu:['Neben einer Wand oder Stuhllehne stehen','Ein Bein leicht anheben, Becken bleibt waagerecht','Blick nach vorn, Standknie minimal gebeugt','Schwerer: Augen schließen oder auf einem Kissen stehen']},
+{id:'fersenfall',n:'Fersenfall',mo:'home',c:'kraft',t:'r',b:10,m:20,eq:'ohne',cu:['Aufrecht stehen, Hand an Wand oder Stuhl','Auf die Zehenspitzen hochgehen','Fersen locker auf den Boden fallen lassen, kurzer Stoß','Nur ohne Schmerzen und auf festem Boden']},
+{id:'wandslide',n:'Wand-Slide für die Schulterblätter',mo:'home',c:'stab',t:'r',b:6,m:12,eq:'Wand',cu:['Mit Blick zur Wand stehen, Unterarme an die Wand','Unterarme langsam nach oben gleiten lassen','Schulterblätter um den Brustkorb nach vorn und oben führen','Nur so hoch wie schmerzfrei, Schultern weg von den Ohren']},
+{id:'beckenkipp',n:'Beckenkippen in Rückenlage',mo:'home',c:'mob',t:'r',b:8,m:15,eq:'Matte',cu:['Rückenlage, Knie angestellt','Ausatmen: unteren Rücken sanft in die Matte drücken, Becken kippt','Beckenboden und unterer Bauch spannen leicht mit','Einatmen und locker lassen']},
 ];
 // Ausrüstung: was eine Übung braucht (a|b = eins von beiden). Wand, Boden und Matte gelten immer als vorhanden.
-const EQH=[['handtuch','Handtuch'],['besen','Besenstiel'],['flaschen','Wasserflaschen'],['rucksack','Rucksack'],['buch','Buch'],['kissen','Kissen'],['stuhl','Stuhl'],['tuer','Türrahmen'],['ringe','Turnringe'],['kb','Kettlebell']];
+const EQH=[['handtuch','Handtuch'],['besen','Besenstiel'],['flaschen','Wasserflaschen'],['rucksack','Rucksack'],['buch','Buch'],['kissen','Kissen'],['stuhl','Stuhl'],['tuer','Türrahmen'],['ringe','Turnringe'],['stufe','Treppenstufe'],['kb','Kettlebell']];
 const EQG=[['kabel','Kabelzug'],['latzug','Latzugmaschine'],['butterfly','Butterfly-Maschine'],['hyper','Hyperextension-Bank'],['beinpresse','Beinpresse'],['bank','Bank'],['langhantel','Langhantel'],['kh','Kurzhanteln'],['kb','Kettlebell']];
 const NEED={bauchkopf:['handtuch'],handtuch:['handtuch','tuer'],besen:['besen'],flaschen:['flaschen'],rucksack:['rucksack'],buch:['buch'],hueftbeuger:['kissen'],ringrollout:['ringe','kissen'],ringrudern:['ringe'],ringeinarm:['ringe'],ringfacepull:['ringe'],ringy:['ringe'],ringscap:['ringe'],
- armpendel:['stuhl'],sitzdrehung:['stuhl'],gelenkkreisen:['stuhl'],brustdehn:['tuer'],
+ armpendel:['stuhl'],sitzdrehung:['stuhl'],gelenkkreisen:['stuhl'],brustdehn:['tuer'],stepdown:['stufe'],kurzerfuss:['stuhl'],
  latzug:['latzug'],kabelrudern:['kabel'],facepull:['kabel'],pallof:['kabel'],aussenrot:['kabel'],reversefly:['butterfly'],hyper:['hyper'],rdl:['kh|kb'],suitcase:['kh|kb'],beinpresse:['beinpresse'],hipthrust:['bank','langhantel'],einarmrudern:['kh|kb','bank'],bulgarian:['kh|kb','bank']};
 const needOf=e=>NEED[e.id]||(e.mo==='kb'?['kb']:[]);
 const eqOk=(e,m)=>{const s=new Set(S.profile[m==='gym'?'eqGym':'eqHome']||[]);return needOf(e).every(n=>n.split('|').some(x=>s.has(x)))};
@@ -95,26 +104,26 @@ const CONDG=[['ruecken','Rücken'],['nacken','Nacken und Schultern'],['huefte','
 const COND={
  haltung:{g:'ruecken',l:'Haltung allgemein',pr:'wandengel ytw buch birddog kinn brustdehn',av:'',hi:''},
  skoliose:{g:'ruecken',l:'Skoliose',pr:'seitstuetz suitcase kbmarsch kbpress birddog atem360 pallof halbmond deadbug',av:'',hi:'Einseitige Übungen immer auf beiden Seiten. Für gezielte Skoliose-Therapie (z. B. Schroth) mit der Physiotherapie absprechen.'},
- kreuz:{g:'ruecken',l:'Kreuzschmerzen',pr:'birddog deadbug bruecke katzekuh seitstuetz hueftbeuger kniebrust atem360',av:'',hi:'Bewegung hilft bei unspezifischem Kreuzschmerz meist besser als Schonung. Bei Taubheit, Lähmung oder Blasenproblemen sofort ärztlich abklären.'},
- rund:{g:'ruecken',l:'Rundrücken',pr:'buch wandengel ytw iyt brustdehn besen facepull ringy kobra nadeloehr buchoffen reversefly',av:'',hi:''},
- hohlkreuz:{g:'ruecken',l:'Hohlkreuz',pr:'deadbug hueftbeuger bruecke kind kniebrust plankball hipthrust',av:'kobra hyper',hi:'Bauch und Gesäß kräftigen, Hüftbeuger dehnen. Starke Rückbeugen werden weggelassen.'},
- bandscheibe:{g:'ruecken',l:'Bandscheibenvorfall (abgeklärt)',pr:'birddog deadbug seitstuetz bruecke plankball atem360 wandsitz',av:'kbswing rdl goodmorning kbdeadlift kbgorilla hyper rucksack drehsitz sitzdrehung kbsldl',av2:1,hi:'Nur nach ärztlicher Abklärung trainieren. Belastetes Vorbeugen und Drehen wird weggelassen. Bei Schmerzen ins Bein sofort abbrechen.'},
+ kreuz:{g:'ruecken',l:'Kreuzschmerzen',pr:'birddog deadbug bruecke katzekuh seitstuetz hueftbeuger kniebrust atem360 beckenkipp muschel',av:'',hi:'Bewegung hilft bei unspezifischem Kreuzschmerz meist besser als Schonung. Bei Taubheit, Lähmung oder Blasenproblemen sofort ärztlich abklären.'},
+ rund:{g:'ruecken',l:'Rundrücken',pr:'buch wandengel ytw iyt brustdehn besen facepull ringy kobra nadeloehr buchoffen reversefly wandslide',av:'',hi:''},
+ hohlkreuz:{g:'ruecken',l:'Hohlkreuz',pr:'deadbug hueftbeuger bruecke kind kniebrust plankball hipthrust beckenkipp',av:'kobra hyper',hi:'Bauch und Gesäß kräftigen, Hüftbeuger dehnen. Starke Rückbeugen werden weggelassen.'},
+ bandscheibe:{g:'ruecken',l:'Bandscheibenvorfall (abgeklärt)',pr:'birddog deadbug seitstuetz bruecke plankball atem360 wandsitz beckenkipp muschel',av:'kbswing rdl goodmorning kbdeadlift kbgorilla hyper rucksack drehsitz sitzdrehung kbsldl',av2:1,hi:'Nur nach ärztlicher Abklärung trainieren. Belastetes Vorbeugen und Drehen wird weggelassen. Bei Schmerzen ins Bein sofort abbrechen.'},
  handynacken:{g:'nacken',l:'Handynacken / Kopf nach vorn',pr:'kinn nicken kopfheben isonacken bauchkopf vfnacken wandengel brustdehn',av:'',hi:''},
  verspannung:{g:'nacken',l:'Nackenverspannung / Spannungskopfschmerz',pr:'nackenseit kopfhalb schulterkreis kinn atem360 bauchatmung facepull ytw',av:'',hi:'Tipp: Der Modus „Entspannen“ passt gut an verspannten Tagen.'},
- impingement:{g:'nacken',l:'Schulter-Impingement',pr:'aussenrot facepull ringfacepull ytw wandengel ringscap armpendel flaschen',av:'kbpress kbhalo besen ringy',hi:'Arme nur im schmerzfreien Bereich bewegen. Überkopf-Übungen werden weggelassen.'},
- schultern:{g:'nacken',l:'Nach vorn gerollte Schultern',pr:'brustdehn facepull reversefly ytw wandengel ringrudern flaschen buchoffen',av:'',hi:''},
- becken:{g:'huefte',l:'Beckenschiefstand (funktionell)',pr:'seitstuetz einbeinbruecke kbsldl bulgarian hueftkreise huefte9090 suitcase',av:'',hi:'Ein echter Beinlängenunterschied lässt sich nicht wegtrainieren. Das bitte orthopädisch abklären.'},
+ impingement:{g:'nacken',l:'Schulter-Impingement',pr:'aussenrot facepull ringfacepull ytw wandengel ringscap armpendel flaschen wandslide',av:'kbpress kbhalo besen ringy',hi:'Arme nur im schmerzfreien Bereich bewegen. Überkopf-Übungen werden weggelassen.'},
+ schultern:{g:'nacken',l:'Nach vorn gerollte Schultern',pr:'brustdehn facepull reversefly ytw wandengel ringrudern flaschen buchoffen wandslide',av:'',hi:''},
+ becken:{g:'huefte',l:'Beckenschiefstand (funktionell)',pr:'seitstuetz einbeinbruecke kbsldl bulgarian hueftkreise huefte9090 suitcase muschel seitbein',av:'',hi:'Ein echter Beinlängenunterschied lässt sich nicht wegtrainieren. Das bitte orthopädisch abklären.'},
  hueftbeugerK:{g:'huefte',l:'Verkürzte Hüftbeuger (viel Sitzen)',pr:'hueftbeuger bruecke hipthrust einbeinbruecke huefte9090',av:'',hi:''},
  buero:{g:'huefte',l:'Viel Sitzen / Büro',pr:'hueftbeuger brustdehn kinn wandengel buchoffen bruecke sitzdrehung',av:'',hi:''},
- isg:{g:'huefte',l:'ISG-Beschwerden',pr:'bruecke deadbug birddog seitstuetz kniebrust atem360',av:'bulgarian kbswing',hi:'Große einseitige Belastungen werden zunächst weggelassen.'},
- hueftarth:{g:'huefte',l:'Beginnende Hüftarthrose',pr:'bruecke hueftkreise schmetterling huefte9090 einbeinbruecke wandsitz gelenkkreisen',av:'kbswing bulgarian',hi:'Regelmäßige, schmerzarme Bewegung tut dem Gelenk gut. Stoß- und Sprungbelastung gibt es nicht.'},
- knie:{g:'knie',l:'Patellaspitze / Läuferknie',pr:'wandsitz einbeinbruecke bruecke hueftkreise seitstuetz wadenwand',av:'bulgarian goblet',hi:'Tiefe Kniebeugen werden zunächst weggelassen. Die Kniebelastung bitte langsam steigern.'},
- kniearth:{g:'knie',l:'Kniearthrose',pr:'wandsitz bruecke beinpresse gelenkkreisen wadenwand einbeinbruecke',av:'bulgarian kbswing goblet',hi:''},
- xo:{g:'knie',l:'X- / O-Beine (funktionell)',pr:'seitstuetz einbeinbruecke wandsitz goblet hueftkreise kbsldl',av:'',hi:''},
- fuss:{g:'knie',l:'Senk- / Spreizfuß',pr:'gelenkkreisen wadenwand kbsldl einbeinbruecke kbmarsch',av:'',hi:'Barfuß üben stärkt die Fußmuskeln. Eigene Fußübungen gibt es in der App noch nicht.'},
- osteoporose:{g:'allg',l:'Osteoporose',pr:'wandsitz rucksack suitcase kbmarsch birddog bruecke wandengel kbsldl',av:'kbswing drehsitz sitzdrehung katzekuh kniebrust nadeloehr kind goodmorning kbgorilla',hi:'Kraft- und Gleichgewichtstraining stärkt die Knochen. Starkes Vorbeugen und Drehen der Wirbelsäule wird weggelassen. Bitte mit der Ärztin oder dem Arzt absprechen.'},
- gleichgewicht:{g:'allg',l:'Gleichgewicht / Sturzvorbeugung',pr:'kbsldl einbeinbruecke kbmarsch birddog hueftkreise suitcase wandsitz',av:'',hi:'Bei Einbeinübungen eine Wand oder Stuhllehne in Reichweite haben.'},
- beckenboden:{g:'allg',l:'Beckenboden',pr:'atem360 bauchatmung bruecke deadbug huefte9090',av:'',hi:'Gezieltes Beckenbodentraining zeigt dir am besten eine Physiotherapie. Die App unterstützt mit Atmung und Rumpfübungen.'},
+ isg:{g:'huefte',l:'ISG-Beschwerden',pr:'bruecke deadbug birddog seitstuetz kniebrust atem360 muschel beckenkipp',av:'bulgarian kbswing',hi:'Große einseitige Belastungen werden zunächst weggelassen.'},
+ hueftarth:{g:'huefte',l:'Beginnende Hüftarthrose',pr:'bruecke hueftkreise schmetterling huefte9090 einbeinbruecke wandsitz gelenkkreisen muschel seitbein',av:'kbswing bulgarian',hi:'Regelmäßige, schmerzarme Bewegung tut dem Gelenk gut. Stoß- und Sprungbelastung gibt es nicht.'},
+ knie:{g:'knie',l:'Patellaspitze / Läuferknie',pr:'wandsitz einbeinbruecke bruecke hueftkreise seitstuetz wadenwand stepdown muschel seitbein',av:'bulgarian goblet',hi:'Tiefe Kniebeugen werden zunächst weggelassen. Die Kniebelastung bitte langsam steigern.'},
+ kniearth:{g:'knie',l:'Kniearthrose',pr:'wandsitz bruecke beinpresse gelenkkreisen wadenwand einbeinbruecke wadenheben muschel',av:'bulgarian kbswing goblet',hi:''},
+ xo:{g:'knie',l:'X- / O-Beine (funktionell)',pr:'seitstuetz einbeinbruecke wandsitz goblet hueftkreise kbsldl muschel seitbein stepdown',av:'',hi:''},
+ fuss:{g:'knie',l:'Senk- / Spreizfuß',pr:'gelenkkreisen wadenwand kbsldl einbeinbruecke kbmarsch kurzerfuss wadenheben einbeinstand',av:'',hi:'Barfuß üben stärkt die Fußmuskeln. Dazu passen „Kurzer Fuß“, Wadenheben und Einbeinstand.'},
+ osteoporose:{g:'allg',l:'Osteoporose',pr:'wandsitz rucksack suitcase kbmarsch birddog bruecke wandengel kbsldl fersenfall wadenheben einbeinstand',av:'kbswing drehsitz sitzdrehung katzekuh kniebrust nadeloehr kind goodmorning kbgorilla',hi:'Kraft- und Gleichgewichtstraining stärkt die Knochen. Starkes Vorbeugen und Drehen der Wirbelsäule wird weggelassen. Bitte mit der Ärztin oder dem Arzt absprechen.'},
+ gleichgewicht:{g:'allg',l:'Gleichgewicht / Sturzvorbeugung',pr:'kbsldl einbeinbruecke kbmarsch birddog hueftkreise suitcase wandsitz einbeinstand wadenheben stepdown',av:'',hi:'Bei Einbeinübungen eine Wand oder Stuhllehne in Reichweite haben.'},
+ beckenboden:{g:'allg',l:'Beckenboden',pr:'atem360 bauchatmung bruecke deadbug huefte9090 beckenkipp',av:'',hi:'Gezieltes Beckenbodentraining zeigt dir am besten eine Physiotherapie. Die App unterstützt mit Atmung und Rumpfübungen.'},
  beweglich:{g:'allg',l:'Steifheit / Beweglichkeit',pr:'katzekuh buchoffen nadeloehr huefte9090 schulterkreis halbmond kbhalo welpe hueftkreise',av:'',hi:'Tipp: Der Modus „Entspannen“ ist genau dafür gemacht.'}};
 const condList=()=>(S.profile.cond||[]).filter(k=>COND[k]);
 const condSet=f=>{const s=new Set();for(const k of condList())for(const id of COND[k][f].split(' '))if(id)s.add(id);return s};
@@ -126,7 +135,7 @@ const MUSC={dnf:['Tiefe Halsbeuger','nacken'],nst:['Nackenstrecker','nacken'],tr
  dlH:['Hintere Schulter','schulter'],dlV:['Vordere Schulter','schulter'],dlS:['Seitliche Schulter','schulter'],rot:['Rotatorenmanschette','schulter'],ser:['Sägemuskel (Serratus)','seite'],lat:['Breiter Rückenmuskel (Latissimus)','lat'],
  ers:['Rückenstrecker','uruecken'],ql:['Quadratischer Lendenmuskel','uruecken'],pec:['Brustmuskel','brust'],dia:['Zwerchfell und Atemmuskeln','brust'],rec:['Gerader Bauchmuskel','bauch'],trv:['Querer Bauchmuskel','bauch'],obl:['Schräge Bauchmuskeln','seite'],
  glm:['Großer Gesäßmuskel','gesaess'],gld:['Mittlerer Gesäßmuskel','gesaess'],hfl:['Hüftbeuger','huefte'],qua:['Oberschenkel vorne (Quadrizeps)','ovorne'],add:['Adduktoren','ovorne'],ham:['Oberschenkel hinten','ohinten'],wad:['Waden','waden'],
- biz:['Bizeps','arme'],tri:['Trizeps','arme'],unt:['Unterarme und Griff','arme']};
+ fus:['Fußmuskeln (Fußgewölbe)','waden'],biz:['Bizeps','arme'],tri:['Trizeps','arme'],unt:['Unterarme und Griff','arme']};
 const REG={nacken:'Nacken',schulter:'Schultern',brust:'Brust',oruecken:'Oberer Rücken',lat:'Breiter Rücken',uruecken:'Unterer Rücken',bauch:'Bauch',seite:'Flanken',arme:'Arme',huefte:'Hüftbeuger',gesaess:'Gesäß',ovorne:'Oberschenkel vorne',ohinten:'Oberschenkel hinten',waden:'Waden'};
 // je Übung: [Hauptmuskeln, Nebenmuskeln]
 const MUS={katzekuh:[['ers','rec'],['obl','nst']],kinn:[['dnf'],['nst']],nicken:[['dnf'],[]],kopfheben:[['dnf'],['rec']],isonacken:[['dnf','nst'],['trO']],bauchkopf:[['nst'],['trM','trU']],vfnacken:[['nst','dnf'],['ser','trv']],
@@ -139,6 +148,7 @@ const MUS={katzekuh:[['ers','rec'],['obl','nst']],kinn:[['dnf'],['nst']],nicken:
  wandliegestuetz:[['pec','ser'],['tri','dlV','trv']],iyt:[['trU','trM'],['dlH','rho','ers']],kobra:[['ers'],['rec','pec']],welpe:[['lat','pec'],['ers']],einbeinbruecke:[['glm'],['ham','gld','ers']],goodmorning:[['ham','ers'],['glm']],
  kbswing:[['glm','ham'],['ers','trv','unt']],hipthrust:[['glm'],['ham','qua']],einarmrudern:[['lat','rho'],['biz','dlH','obl']],bulgarian:[['qua','glm'],['gld','add','ham']],aussenrot:[['rot'],['dlH','trM']],
  kbdeadlift:[['glm','ham'],['ers','unt','qua']],kbhalo:[['dlS','trO'],['trv','unt']],kbgorilla:[['lat','rho'],['ers','biz','obl']],kbpress:[['dlV','dlS','tri'],['obl','trv','glm','ser']],kbsldl:[['glm','ham'],['gld','ers','obl']],kbmarsch:[['obl','trv'],['hfl','ql','gld']],
+ muschel:[['gld'],['glm']],seitbein:[['gld'],['glm','obl']],stepdown:[['qua','gld'],['glm','wad']],wadenheben:[['wad'],['fus']],kurzerfuss:[['fus'],['wad']],einbeinstand:[['gld','fus'],['wad','obl','trv']],fersenfall:[['wad'],['fus','qua']],wandslide:[['ser','trU'],['rot','dlV']],beckenkipp:[['trv','rec'],['glm','dia']],
  nackenseit:[['trO'],['nst']],kopfhalb:[['nst','trO'],['dnf']],schulterkreis:[['trO','dlS'],['trM','rho']],armpendel:[['rot'],['dlH','trO']],nadeloehr:[['rho','dlH'],['trM','obl']],sitzdrehung:[['obl','ers'],['ql']],halbmond:[['obl','lat'],['ql','ser']],drehsitz:[['obl','glm'],['ers','pec']],
  hueftkreise:[['gld','hfl'],['ql','obl']],kniebrust:[['glm','ers'],['ham']],huefte9090:[['gld','glm'],['add','hfl']],schmetterling:[['add'],['gld','ers']],wadenwand:[['wad'],['hfl']],gelenkkreisen:[['unt','wad'],[]],bauchatmung:[['dia'],['trv']]};
 const musOf=e=>MUS[e.id]||[[],[]];
@@ -169,6 +179,7 @@ let S={profile:{level:2,mode:'home',dur:'normal',goal:'skoliose',cond:['skoliose
 try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);S.profile=Object.assign(S.profile,o.profile||{});S.sessions=o.sessions||[]}}catch(e){}
 
 if(!S.profile.eqHome)S.profile.eqHome=EQH.map(x=>x[0]).filter(k=>k!=='kb'&&(k!=='ringe'||S.profile.rings));
+if(!S.profile.eqHome.includes('stufe')&&!S.profile.eqStufe){S.profile.eqHome.push('stufe');S.profile.eqStufe=1}
 if(!S.profile.eqGym)S.profile.eqGym=EQG.map(x=>x[0]);
 if(!S.profile.cond)S.profile.cond=S.profile.goal==='skoliose'?['skoliose']:S.profile.goal==='buero'?['buero']:['haltung'];
 let db=null,uid=null;
@@ -512,6 +523,15 @@ kbgorilla:{k:[{bp:65,px:-12,lR:[85,20,55,20],lL:[85,20,55,20],aR:[65,6,65,6],aL:
 kbpress:{k:[{pfL:85,py:49.9,lR:[80,6,0,6],lL:[-20,4,-80,4],aR:[10,42,90,-60],aL:[10,18,145,-25],pin:'fR'},{pfL:85,py:49.9,lR:[80,6,0,6],lL:[-20,4,-80,4],aR:[10,42,90,-60],aL:[172,8,172,8],pin:'fR'}],d:1.6,p:['pillow','kbL']},
 kbsldl:{k:[{aR:[10,30,10,30],aL:[0,6,0,6],lR:[4,4,0,4],lL:[0,4,0,4],pin:'fR'},{bp:75,lR:[78,4,62,4],lL:[-15,4,-15,4],aR:[75,30,75,30],aL:[75,6,75,6],nf:-24,pin:'fR'}],d:2,inv:1,pivot:'feet',p:'kbL'},
 kbmarsch:{k:[{aR:[8,16,140,-22],aL:[6,26,6,26],pin:'fR fL'},{aR:[8,16,140,-22],aL:[6,26,6,26],lL:[80,4,-10,4],pin:'fR'},{aR:[8,16,140,-22],aL:[6,26,6,26],lR:[80,4,-10,4],pin:'fL'},{aR:[8,16,140,-22],aL:[6,26,6,26],pin:'fR fL'}],d:.7,loop:1,cyc:1,p:'kbR'},
+muschel:{k:[{py:18,wy:90,rl:-90,lR:[45,0,-45,0],lL:[45,0,-45,0],aR:[10,30,60,-20],aL:[90,2,90,2],nf:6,pin:''},{py:18,wy:90,rl:-90,lR:[45,42,-45,42],lL:[45,0,-45,0],aR:[10,30,60,-20],aL:[90,2,90,2],nf:6,pin:''}],d:1.6,p:'mat'},
+seitbein:{k:[{py:18,wy:90,rl:-90,lR:[0,2,0,2],lL:[30,0,-40,0],aR:[10,30,60,-20],aL:[90,2,90,2],nf:6,pin:''},{py:18,wy:90,rl:-90,lR:[0,36,0,36],lL:[30,0,-40,0],aR:[10,30,60,-20],aL:[90,2,90,2],nf:6,pin:''}],d:1.6,p:'mat'},
+stepdown:{k:[{lR:[0,4,0,4],lL:[8,4,6,4],pfL:-10,aR:[10,40,90,-60],aL:[10,40,90,-60],pin:'fR'},{bp:18,lR:[58,4,-12,4],lL:[30,4,30,4],pfL:-15,aR:[10,40,90,-60],aL:[10,40,90,-60],pin:'fR'}],d:2,p:'box',box:[['fR',32,30]],tgt:{fR:[0,20,9]}},
+wadenheben:{k:[{bp:8,aR:[70,14,70,14],aL:[70,14,70,14],pin:'hR hL'},{bp:8,pfR:32,pfL:32,aR:[70,14,70,14],aL:[70,14,70,14],pin:'hR hL'}],d:1.4,p:'wallf'},
+kurzerfuss:{k:[{...SEATED,aR:[30,10,80,-30],aL:[30,10,80,-30]},{...SEATED,pfR:6,pfL:6,aR:[30,10,80,-30],aL:[30,10,80,-30]}],d:1.5,p:'stool'},
+einbeinstand:{k:[{aR:[6,30,6,30],aL:[6,30,6,30],pin:'fR fL'},{aR:[6,34,6,34],aL:[6,26,6,26],lL:[40,4,-30,4],px:1,pin:'fR'},{aR:[6,30,6,30],aL:[6,30,6,30],pin:'fR fL'},{aR:[6,26,6,26],aL:[6,34,6,34],lR:[40,4,-30,4],px:-1,pin:'fL'}],d:1.4,loop:1},
+fersenfall:{k:[{aR:[2,10,2,10],aL:[2,10,2,10]},{pfR:34,pfL:34,aR:[2,10,2,10],aL:[2,10,2,10]}],d:.6,tempo:[.7,.4,.18,.9]},
+wandslide:{k:[{aR:[88,18,178,18],aL:[88,18,178,18]},{aR:[140,24,172,24],aL:[140,24,172,24]}],d:1.8,p:'wallf'},
+beckenkipp:{k:[{...SUPK,aR:[4,14,4,14],aL:[4,14,4,14],pin:'fR fL'},{...SUPK,bp:-97,sf:-4,aR:[4,14,4,14],aL:[4,14,4,14],pin:'fR fL'}],d:1.6,p:'mat'},
 goblet:{k:[{to:25,lR:[0,10,0,10],lL:[0,10,0,10],aR:[0,20,150,-30],aL:[0,20,150,-30],pin:'fR fL'},{to:25,bp:38,lR:[120,44,6,20],lL:[120,44,6,20],aR:[0,20,150,-30],aL:[0,20,150,-30],pin:'fR fL'}],d:1.8,inv:1,pivot:1,p:'kb'},
 beinpresse:{k:[{py:36,bp:-45,lR:[100,8,0,8],lL:[100,8,0,8],aR:[10,22,40,10],aL:[10,22,40,10]},{py:36,bp:-45,lR:[74,8,58,8],lL:[74,8,58,8],aR:[10,22,40,10],aL:[10,22,40,10]}],d:1.6,p:'sled',rail:1},
 plankball:{pivot:1,k:[{bp:82,pfR:10,pfL:10,aR:[84,2,175,4],aL:[84,2,175,4],lR:[0,4,0,4],lL:[0,4,0,4],pin:ALL},{bp:82,pfR:10,pfL:10,aR:[84,2,175,4],aL:[84,2,175,4],lR:[0,4,0,4],lL:[0,4,0,4],pin:ALL,nf:-4}],d:2.2,p:'mat'}
