@@ -202,7 +202,9 @@ function backupLoad(file){const rd=new FileReader();rd.onload=()=>{let o;try{o=J
 // Auswahl
 function rng(seed){let x=seed*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280}}
 // Fokus-Regionen: Übungen mit passender Haupt- (2) oder Nebenregion (1) zuerst
-function pickF(pool,n,r,F){const PR=condPr();if((!F||!F.size)&&!PR.size)return pick(pool,n,r);F=F||new Set();const sc=e=>{const g=regOf(e);let v=PR.has(e.id)?2.5+r()*1.5:0;for(const x of F){if(g.h.has(x))v+=2;else if(g.n.has(x))v+=1}return v};const a=pick(pool,pool.length,r).map(e=>[e,sc(e)]);a.sort((x,y)=>y[1]-x[1]);return a.slice(0,n).map(x=>x[0])}
+// VB: Bonus für Körperregionen, die ihr Wochenziel noch nicht erreicht haben (nur beim Hauptteil gesetzt)
+let VB=null;
+function pickF(pool,n,r,F){const PR=condPr();if((!F||!F.size)&&!PR.size&&!VB)return pick(pool,n,r);F=F||new Set();const sc=e=>{const g=regOf(e);let v=PR.has(e.id)?2.5+r()*1.5:0;for(const x of F){if(g.h.has(x))v+=2;else if(g.n.has(x))v+=1}if(VB){for(const x of g.h)v+=VB[x]||0;for(const x of g.n)v+=(VB[x]||0)/3}return v};const a=pick(pool,pool.length,r).map(e=>[e,sc(e)]);a.sort((x,y)=>y[1]-x[1]);return a.slice(0,n).map(x=>x[0])}
 function pick(pool,n,r){const a=pool.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)}
 function dose(e,L){const f=(L-1)/9;const v=Math.round(e.b+(e.m-e.b)*f);const sets=L<3.5?2:3;return{v:e.t==='h'?Math.round(v/5)*5:v,sets}}
 // Entspannen: ruhiger Fluss ohne Sätze, sortiert vom Stand zum Liegen, Bauchatmung als Abschluss
@@ -213,6 +215,50 @@ function planRelax(P,r,ok,F){
   const s=RXS[P.dur]||50,end=EX.find(e=>e.id==='bauchatmung');
   return [...L,...(end&&ok(end)?[end]:[])].map(e=>({e,ph:'rx',sets:1,v:e.id==='bauchatmung'?s*2:(e.s?s-15:s)}));
 }
+// ---------- Periodisierung ----------
+// 4-Wochen-Block: Ankommen, Aufbauen, Fordern, Erholen. Das Level sagt, wie schwer eine Übung ist, die Woche, wie viele Sätze.
+// Wochen ohne Kraft-Einheit zählen nicht; nach 14 Tagen Pause beginnt der Block neu. P.dl = vorgezogene Erholungswochen (Montag), P.cyc0 = Beginn.
+const DAY=864e5;
+const monOf=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
+const nextMon=m=>monOf(m+8*DAY);
+const WK=[null,
+ {n:'Ankommen',t:'Diese Woche trainierst du auf deinem Level. Finde deinen Rhythmus.'},
+ {n:'Aufbauen',t:'Diese Woche gibt es bei zwei Übungen einen Satz mehr.'},
+ {n:'Fordern',t:'Die anstrengendste Woche im Block: ein Satz mehr bei allen Hauptübungen. Danach kommt die Erholungswoche.'},
+ {n:'Erholen',t:'Weniger Sätze, kürzere Einheiten. Jetzt verarbeitet dein Körper die letzten drei Wochen, und genau dabei wirst du stärker.'}];
+const MOON='<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M10 1.5a6.5 6.5 0 1 0 4.5 11A5.5 5.5 0 0 1 10 1.5z" fill="currentColor"/></svg>';
+const isTr=s=>s.mode!=='relax';
+if(!S.profile.cyc0){S.profile.cyc0=monOf(Date.now());saveLocal()}
+function cycle(now){
+ now=now||Date.now();const P=S.profile;if(P.per===false)return null;
+ const cm=monOf(now),a0=Math.min(P.cyc0||cm,cm),dl=new Set(P.dl||[]);
+ const tr=S.sessions.filter(s=>isTr(s)&&s.ts>=a0).sort((a,b)=>a.ts-b.ts);
+ let pos=1,last=null,bs=a0;const blocks=[];
+ for(let m=a0;m<cm;m=nextMon(m)){const nm=nextMon(m),w=tr.filter(s=>s.ts>=m&&s.ts<nm);if(!w.length)continue;
+  if(last&&w[0].ts-last>=14*DAY){pos=1;bs=m}
+  const p=dl.has(m)?4:pos;if(p===4){blocks.push({s:bs,e:nm});bs=nm;pos=1}else pos=p+1;last=w[w.length-1].ts}
+ const w=tr.filter(s=>s.ts>=cm);let re=false;
+ if(last&&(w.length?w[0].ts:now)-last>=14*DAY){pos=1;re=true;bs=cm}
+ return{wk:dl.has(cm)?4:pos,n:w.length,freq:P.freq||3,re,mon:cm,bs,blocks,hard:w.filter(s=>s.rpe>=9||s.pain>=4).length};
+}
+// Sätze je Woche: x=1 ein Satz mehr (höchstens 4), x=-1 Erholung (ein Satz weniger, ca. 70 % Wiederholungen/Haltezeit)
+function wkDose(ds,e,x){if(!x)return ds;if(x>0)return{...ds,sets:Math.min(4,ds.sets+1),x};const v=ds.v*.7;return{...ds,sets:Math.max(1,ds.sets-1),v:e.t==='h'?Math.max(5,Math.round(v/5)*5):Math.max(1,Math.round(v)),x}}
+// Wochenziel pro Körperregion (Sätze im Hauptteil; Hauptregion voll, Nebenregion halb)
+const HALT=['oruecken','lat','uruecken','bauch','seite','gesaess','ovorne','ohinten'];
+function volTarget(cy){const F=new Set(S.profile.focus||[]),t={},k=cy&&cy.wk===4?.5:1;for(const r of Object.keys(REG)){const v=F.has(r)?8:HALT.includes(r)?4:0;if(v)t[r]=v*k}return t}
+function weekVol(m){const v={};for(const s of S.sessions){if(!isTr(s)||s.ts<m)continue;for(const id of s.done||[]){const e=EX.find(x=>x.id===id);if(!e||(e.c!=='kraft'&&e.c!=='stab'))continue;const n=(s.sets&&s.sets[id])||dose(e,s.level||1).sets,g=regOf(e);for(const r of g.h)v[r]=(v[r]||0)+n;for(const r of g.n)v[r]=(v[r]||0)+n/2}}return v}
+const fmtN=v=>String(Math.round(v*2)/2).replace('.',',');
+const fmtMins=m=>m<60?m+' Min.':Math.floor(m/60)+' Std.'+(m%60?' '+(m%60)+' Min.':'');
+function blockSum(b){const ss=S.sessions.filter(s=>isTr(s)&&s.ts>=b.s&&s.ts<b.e).sort((a,c)=>a.ts-c.ts);if(!ss.length)return null;return{n:ss.length,mins:ss.reduce((a,s)=>a+(s.mins||0),0),L0:ss[0].level,L1:ss[ss.length-1].lvlAfter||ss[ss.length-1].level}}
+const lv=v=>(+v).toFixed(1).replace('.',',');
+// Antworten nach der Einheit in Worten (intern weiter die Stufen 1 bis 10)
+const EFFO=[{k:3,l:'Sehr leicht',d:'Ich hätte noch viel mehr geschafft.'},{k:5,l:'Leicht',d:'Noch 5 oder mehr Wiederholungen wären gegangen.'},{k:6,l:'Mittel',d:'Noch 3 bis 4 Wiederholungen wären gegangen.'},{k:7,l:'Fordernd',d:'Noch 1 bis 2 wären gegangen, sauber ausgeführt.',tag:'So soll es sich anfühlen'},{k:9,l:'Zu viel',d:'Ich musste abbrechen oder die Technik ging verloren.'}];
+const PAINO=[{k:0,l:'Nein'},{k:2,l:'Kaum, nur kurz gespürt'},{k:3,l:'Spürbar, aber auszuhalten'},{k:5,l:'Deutlich, hat gestört'},{k:7,l:'Stark oder strahlt aus'}];
+const RLXO=[{k:2,l:'Noch angespannt'},{k:4,l:'Etwas lockerer'},{k:6,l:'Entspannt'},{k:8,l:'Sehr entspannt'},{k:10,l:'Tief entspannt'}];
+const effL=v=>v<=4?'Sehr leicht':v<=5?'Leicht':v<=6?'Mittel':v<=8?'Fordernd':'Zu viel';
+const painL=v=>!v?'keiner':v<=2?'kaum':v<=3?'spürbar':v<=5?'deutlich':'stark';
+const rlxL=v=>v<=3?'Noch angespannt':v<=5?'Etwas lockerer':v<=7?'Entspannt':v<=9?'Sehr entspannt':'Tief entspannt';
+const optBtns=(id,L,val)=>`<div class="opts" id="${id}">${L.map(o=>`<button data-v="${o.k}" aria-pressed="${val===o.k}"><b>${o.l}</b>${o.d?`<small>${o.d}</small>`:''}${o.tag?`<em>${o.tag}</em>`:''}</button>`).join('')}</div>`;
 function plan(){
   const P=S.profile,d=DUR[P.dur],hid=new Set(P.hidden);
   const r=rng(S.sessions.length*7+P.seed*13+(P.mode==='gym'?3:P.mode==='relax'?5:1));
@@ -222,10 +268,12 @@ function plan(){
   const F=new Set(P.focus||[]);const warm=pickF(home.filter(e=>e.c==='mob'||e.c==='atem'),d.w,r,F);
   const mainPool=(P.mode==='gym'?EX.filter(e=>avail(e,'gym')):home).filter(e=>e.c==='kraft'||e.c==='stab');
   // mindestens eine Stabilitätsübung
-  let main=pickF(mainPool,d.m,r,F);
+  const cy=cycle(),T=volTarget(cy),V=weekVol(monOf(Date.now()));VB={};for(const k in T){const need=T[k]-(V[k]||0);if(need>0)VB[k]=1.5*Math.min(1,need/T[k])}
+  let main=pickF(mainPool,d.m,r,F);VB=null;
   if(!main.some(e=>e.c==='stab')){const st=pick(mainPool.filter(e=>e.c==='stab'),1,r);if(st.length&&main.length)main[main.length-1]=st[0]}
   const cool=pickF(home.filter(e=>e.c==='dehn'),d.c,r,F);
-  return [...warm.map(e=>({e,ph:'warm'})),...main.map(e=>({e,ph:'main'})),...cool.map(e=>({e,ph:'cool'}))].map(x=>{const ds=dose(x.e,P.level);if(x.ph!=='main')ds.sets=x.e.s?1:(x.e.t==='h'?1:2);return{...x,...ds}});
+  const wk=cy?cy.wk:0;let j=0;
+  return [...warm.map(e=>({e,ph:'warm'})),...main.map(e=>({e,ph:'main'})),...cool.map(e=>({e,ph:'cool'}))].map(x=>{let ds=dose(x.e,P.level);if(x.ph!=='main')ds.sets=x.e.s?1:(x.e.t==='h'?1:2);else{ds=wkDose(ds,x.e,wk===4?-1:wk===3?1:wk===2&&j<2?1:0);j++}return{...x,...ds}});
 }
 const restSec=p=>p.ph==='rx'?8:Math.round((p.ph==='main'?(S.profile.mode==='gym'?75:35):15)*S.profile.rest);
 function estMins(pl){let s=0;for(const p of pl){const per=(p.e.t==='h'||p.ph==='rx'?p.v:p.v*3.5)*(p.e.s?2:1);s+=p.sets*(per+restSec(p))+20}return Math.max(3,Math.round(s/60))}
@@ -243,7 +291,7 @@ function altsFor(i){const p=cur[i],used=new Set(cur.map(x=>x.e.id)),F=new Set(S.
  return poolFor(p.ph).filter(e=>!used.has(e.id)).map(e=>[e,sc(e)+(e.c===p.e.c?.5:0)]).sort((a,b)=>b[1]-a[1]||a[0].n.localeCompare(b[0].n,'de')).map(x=>x[0])}
 function swapTo(i,id){const p=cur[i],e=EX.find(x=>x.id===id);if(!e)return;let n;
  if(p.ph==='rx'){const s=RXS[S.profile.dur]||50;n={e,ph:'rx',sets:1,v:e.id==='bauchatmung'?s*2:(e.s?s-15:s)}}
- else{const ds=dose(e,S.profile.level);if(p.ph!=='main')ds.sets=e.s?1:(e.t==='h'?1:2);n={e,ph:p.ph,...ds}}
+ else{let ds=dose(e,S.profile.level);if(p.ph!=='main')ds.sets=e.s?1:(e.t==='h'?1:2);else ds=wkDose(ds,e,p.x||0);n={e,ph:p.ph,...ds}}
  cur[i]=n;if(p.ph==='rx')cur.sort((a,b)=>(a.e.po||3)-(b.e.po||3));swapOpen=-1;renderTraining()}
 function renderTraining(){
   const P=S.profile;
@@ -254,12 +302,45 @@ function renderTraining(){
   $('#heroMeta').innerHTML=`<span><b>${st.streak}</b>Tage in Folge</span><span><b>${st.n}</b>Einheiten</span><span><b>${st.week}</b>diese Woche</span>`;
   $('#lvlTxt').textContent='Level '+P.level.toFixed(1).replace('.',',')+' von 10';
   $('#lvlBar').style.width=(P.level*10)+'%';
-  $('#planTitle').textContent=MODEL[P.mode]+' · '+DUR[P.dur].l;$('#condTxt').textContent=condList().length?'Angepasst an: '+condList().map(k=>COND[k].l).join(', '):'';
-  $('#planList').innerHTML=cur.map((p,i)=>`<li><span class="dot c-${p.e.c}"></span><span class="exn" data-ex="${i}" role="button" tabindex="0" aria-label="${esc(p.e.n)}: Beschreibung öffnen"><b>${esc(p.e.n)}</b><br><small>${doseTxt(p)} · ${CAT[p.e.c]} · ${esc(p.e.eq)}</small></span><span><button class="sw" data-sw="${i}" aria-expanded="${swapOpen===i}" aria-label="${esc(p.e.n)} tauschen">Tauschen</button></span></li>${swapOpen===i?`<li class="alt"><div class="altl">${altsFor(i).map(e=>`<button data-pick="${e.id}"><b>${esc(e.n)}</b> <small>${CAT[e.c]}</small></button>`).join('')||'<small class="muted">Keine passende Alternative.</small>'}</div></li>`:''}`).join('');
+  $('#planTitle').textContent=MODEL[P.mode]+' · '+DUR[P.dur].l;const cyT=P.mode!=='relax'?cycle():null;$('#condTxt').innerHTML=(cyT&&cyT.wk===4?'<b>Erholungswoche: bewusst weniger.</b> ':'')+(condList().length?'Angepasst an: '+esc(condList().map(k=>COND[k].l).join(', ')):'');
+  $('#planList').innerHTML=cur.map((p,i)=>`<li><span class="dot c-${p.e.c}"></span><span class="exn" data-ex="${i}" role="button" tabindex="0" aria-label="${esc(p.e.n)}: Beschreibung öffnen"><b>${esc(p.e.n)}</b><br><small>${doseTxt(p)}${p.x>0?' · <b>+1 Satz</b>':''} · ${CAT[p.e.c]} · ${esc(p.e.eq)}</small></span><span><button class="sw" data-sw="${i}" aria-expanded="${swapOpen===i}" aria-label="${esc(p.e.n)} tauschen">Tauschen</button></span></li>${swapOpen===i?`<li class="alt"><div class="altl">${altsFor(i).map(e=>`<button data-pick="${e.id}"><b>${esc(e.n)}</b> <small>${CAT[e.c]}</small></button>`).join('')||'<small class="muted">Keine passende Alternative.</small>'}</div></li>`:''}`).join('');
   $('#planMins').textContent='etwa '+estMins(cur)+' Minuten';
+  renderBlock();
   const F=new Set(P.focus||[]);$('#focusMap').innerHTML=bodyMap({tap:1,sel:F});
   $('#focusTxt').innerHTML=F.size?'<b>Fokus:</b> '+[...F].map(r=>REG[r]).join(', '):'<span class="muted">Kein Fokus gewählt: ausgewogene Einheiten.</span>';$('#focusClear').hidden=!F.size;
 }
+// Karte „Dein Block“: Woche im Block, Einheiten diese Woche, Wochenziel pro Körperregion
+function renderBlock(){
+ const P=S.profile,cy=cycle(),m=monOf(Date.now()),freq=P.freq||3,n=cy?cy.n:S.sessions.filter(s=>isTr(s)&&s.ts>=m).length;
+ $('#blkTitle').textContent=cy?`Woche ${cy.wk} von 4 · ${WK[cy.wk].n}`:'Diese Woche';
+ $('#wkBar').hidden=!cy;$('#wkBar').innerHTML=cy?[1,2,3,4].map(k=>`<span class="${k===cy.wk?'on':k<cy.wk?'dn':''}">${k===4?MOON:''}${WK[k].n}</span>`).join(''):'';
+ $('#blkTxt').textContent=cy?(cy.re?'Schön, dass du wieder da bist. Wir starten mit Woche 1.':WK[cy.wk].t):'';$('#blkTxt').hidden=!cy;
+ $('#blkCnt').innerHTML=`Diese Woche: <b>${n} von ${freq}</b> ${freq===1?'Einheit':'Einheiten'}${n>=freq?' · Wochenziel erreicht':''}`;
+ const T=volTarget(cy),V=weekVol(m),h=new Set(),nb=new Set(),open=[];
+ for(const r of Object.keys(REG)){const v=V[r]||0,t=T[r];if(t&&v>=t)h.add(r);else if(v>0)nb.add(r);if(t&&v<t)open.push([r,v,t])}
+ open.sort((a,b)=>a[1]/a[2]-b[1]/b[2]);
+ $('#blkMap').innerHTML=bodyMap({h,n:nb});
+ $('#blkOpen').textContent=open.length?'Noch offen: '+open.slice(0,3).map(([r,v,t])=>`${REG[r]} (${fmtN(v)} von ${fmtN(t)} Sätzen)`).join(', ')+(open.length>3?' und '+(open.length-3)+' weitere':''):'Alle Regionen haben ihr Wochenziel erreicht.';
+ let act='';
+ if(cy&&cy.wk<4&&cy.hard>=2)act+=`<div class="blkmsg">Zwei Einheiten waren diese Woche zu viel oder haben wehgetan. Eine Erholungswoche kann jetzt guttun.<button id="dlNow">Erholungswoche jetzt einlegen</button></div>`;
+ const lb=cy&&cy.blocks.length?cy.blocks[cy.blocks.length-1]:null,sm=lb&&lb.e===cy.mon&&cy.wk===1&&!cy.n?blockSum(lb):null;
+ if(sm)act+=`<div class="blkmsg">Dein letzter Block: ${sm.n} Einheiten in ${fmtMins(sm.mins)}, Level ${lv(sm.L0)} → ${lv(sm.L1)}. Jetzt beginnt der nächste.</div>`;
+ $('#blkAct').innerHTML=act;
+}
+$('#blkAct').onclick=e=>{if(e.target.id!=='dlNow')return;const cy=cycle();if(!cy)return;const P=S.profile;P.dl=(P.dl||[]).filter(x=>x!==cy.mon).concat(cy.mon);saveProfile();cur=plan();swapOpen=-1;renderTraining();toast('Diese Woche ist jetzt deine Erholungswoche.')};
+// Erklärseite „So wirst du stärker“
+function openInfo(){const w=$('#exdw');
+ w.innerHTML=`<div style="display:flex;justify-content:flex-end"><button id="exdX" style="background:rgba(255,255,255,.12);color:#fff">Schließen</button></div><div class="info"><h2>So wirst du stärker</h2>
+ <p>Muskeln werden nicht beim Training stärker, sondern in der Pause danach. Training gibt den Anstoß, die Erholung baut auf. Ponytail sorgt dafür, dass beides im richtigen Verhältnis steht.</p>
+ <h3>1. Dein Level sagt, wie schwer eine Übung ist.</h3><p>Es reicht von 1 bis 10. Je höher, desto mehr Wiederholungen, desto länger hältst du, desto steiler stehst du an den Ringen.</p>
+ <h3>2. Deine Antwort nach jeder Einheit stellt das Level ein.</h3><p>War es leicht, geht es ein Stück hoch. Fühlte es sich „fordernd“ an, bleibt es, denn genau dort wirst du stärker. War es zu viel oder hat etwas wehgetan, wird es leichter. Ehrliche Antworten machen deinen Plan besser.</p>
+ <h3>3. Die Woche sagt, wie viel du machst.</h3><p>Ein Block dauert 4 Wochen: Ankommen, Aufbauen, Fordern, Erholen. Drei Wochen wird es etwas mehr, in der vierten deutlich weniger. Die Erholungswoche ist kein Rückschritt. In ihr holt dein Körper nach, was er in den Wochen davor angefangen hat.</p>
+ <h3>4. Jede Körperregion kommt dran.</h3><p>Ponytail zählt, wie viel jede Region pro Woche trainiert hat, und plant fehlende Regionen bevorzugt ein. Deinen Fokus und deine Beschwerden berücksichtigt die App dabei zuerst.</p>
+ <h3>Schmerz ist ein Stoppschild.</h3><p>Muskelbrennen und Muskelkater sind normal. Stechender oder ausstrahlender Schmerz ist es nicht. Dann hörst du auf und lässt es abklären.</p></div>
+ <div class="prow"><button class="big" id="exdOk">Verstanden</button></div>`;
+ $('#exd').classList.add('on');document.body.style.overflow='hidden';$('#exdX').focus()}
+$('#blkInfo').onclick=openInfo;
+document.addEventListener('click',e=>{if(e.target.closest('[data-info]'))openInfo()});
 const focusTap=e=>{const g=e.target.closest('[data-reg]');if(!g)return;const r=g.dataset.reg,f=S.profile.focus=S.profile.focus||[],i=f.indexOf(r);i<0?f.push(r):f.splice(i,1);saveProfile();cur=plan();swapOpen=-1;renderTraining()};
 $('#focusMap').onclick=focusTap;$('#focusMap').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focusTap(e)}};
 $('#focusClear').onclick=()=>{S.profile.focus=[];saveProfile();cur=plan();swapOpen=-1;renderTraining()};
@@ -323,9 +404,9 @@ function renderProgress(){
   $('#progSub').textContent=st.n?`Seit ${fmtDate(st.ss[0].ts)} · bester Lauf ${st.best} Tage`:'Noch keine Einheit. Deine erste startest du unter Training.';
   $('#stats').innerHTML=[['Einheiten',st.n],['Tage in Folge',st.streak],['Minuten gesamt',st.mins],['Level jetzt',S.profile.level.toFixed(1).replace('.',',')]].map(([l,v])=>`<div class="stat"><b>${v}</b>${l}</div>`).join('');
   const last=st.ss.slice(-40);
-  $('#chart').innerHTML=last.length?last.map(s=>`<div class="col" title="${esc(fmtDate(s.ts))}: Level ${(s.lvlAfter||s.level).toFixed(1)}, ${s.rpe==null?'Entspannung '+s.rlx:'RPE '+s.rpe}, Schmerz ${s.pain}"><i class="${s.pain>=4?'p':''}" style="height:${(s.lvlAfter||s.level)*10}%"></i></div>`).join(''):'<p class="muted">Hier erscheint dein Verlauf nach der ersten Einheit.</p>';
+  $('#chart').innerHTML=last.length?last.map(s=>`<div class="col" title="${esc(fmtDate(s.ts))}: Level ${lv(s.lvlAfter||s.level)}, ${s.rpe==null?rlxL(s.rlx):effL(s.rpe)}, Schmerz: ${painL(s.pain)}"><i class="${s.pain>=4?'p':''}" style="height:${(s.lvlAfter||s.level)*10}%"></i></div>`).join(''):'<p class="muted">Hier erscheint dein Verlauf nach der ersten Einheit.</p>';
   $('#badges').innerHTML=badges().map(b=>`<div class="badge ${b.g?'got':''}"><svg viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">${ICON[b.i]}</svg><h3>${b.t}</h3><small>${b.d}</small></div>`).join('');
-  $('#hist').innerHTML=st.ss.slice().reverse().slice(0,30).map(s=>`<div class="card"><div><b>${esc(fmtDate(s.ts))}</b> · ${MODEL[s.mode]||'Zuhause'} · ${s.mins} Min.<br><small class="muted">${s.rpe==null?'Entspannung '+s.rlx:'Anstrengung '+s.rpe}/10 · Schmerz ${s.pain}/10${s.areas&&s.areas.length?' ('+s.areas.map(esc).join(', ')+')':''}${s.note?' · '+esc(s.note):''}</small></div><div style="text-align:right"><b>L ${(s.lvlAfter||s.level).toFixed(1).replace('.',',')}</b></div></div>`).join('');
+  $('#hist').innerHTML=st.ss.slice().reverse().slice(0,30).map(s=>`<div class="card"><div><b>${esc(fmtDate(s.ts))}</b> · ${MODEL[s.mode]||'Zuhause'} · ${s.mins} Min.<br><small class="muted">${s.wk?'Woche '+s.wk+' · ':''}${s.rpe==null?rlxL(s.rlx):effL(s.rpe)} · Schmerz: ${painL(s.pain)}${s.areas&&s.areas.length?' ('+s.areas.map(esc).join(', ')+')':''}${s.note?' · '+esc(s.note):''}</small></div><div style="text-align:right"><b>L ${(s.lvlAfter||s.level).toFixed(1).replace('.',',')}</b></div></div>`).join('');
 }
 
 
@@ -799,7 +880,7 @@ $('#exList').onclick=e=>{const b=e.target.closest('[data-hide]');if(!b)return;co
 
 // Profil
 function renderProfile(){
-  const P=S.profile;$('#pName').value=P.name||'';renderCond();$('#pLvl').value=P.level;$('#pLvlTxt').textContent='Level '+P.level.toFixed(1).replace('.',',');$('#pRest').value=String(P.rest);renderEq();
+  const P=S.profile;$('#pName').value=P.name||'';renderCond();$('#pLvl').value=P.level;$('#pLvlTxt').textContent='Level '+P.level.toFixed(1).replace('.',',');$('#pRest').value=String(P.rest);renderEq();renderPer();
   $('#syncInfo').textContent=db?'Deine Daten werden privat in deinem Claude-Konto gespeichert und sind auf allen Geräten verfügbar.':'Deine Daten werden in diesem Browser gespeichert.';
 }
 $('#pName').onchange=e=>{S.profile.name=e.target.value.trim().slice(0,40);saveProfile()};
@@ -809,11 +890,16 @@ $('#condSel').onclick=e=>{const b=e.target.closest('[data-cond]');if(!b)return;c
 $('#pLvl').oninput=e=>{S.profile.level=+e.target.value;$('#pLvlTxt').textContent='Level '+S.profile.level.toFixed(1).replace('.',',')};
 $('#pLvl').onchange=()=>{saveProfile();cur=plan()};
 $('#pRest').onchange=e=>{S.profile.rest=+e.target.value;saveProfile()};
+function renderPer(){const P=S.profile,f=P.freq||3;$('#pFreq').innerHTML=[1,2,3,4,5,6].map(k=>`<button data-fq="${k}" aria-pressed="${f===k}">${k}× pro Woche</button>`).join('');$('#pPer').checked=P.per!==false;
+ const cy=cycle();$('#pPerTxt').textContent=cy?`Du bist in Woche ${cy.wk} von 4 (${WK[cy.wk].n}). Ausgeschaltet trainiert Ponytail ohne Wochenplan, nur nach deinem Level.`:'Ausgeschaltet: Ponytail trainiert ohne Wochenplan, nur nach deinem Level.';$('#pRestart').hidden=!cy}
+$('#pFreq').onclick=e=>{const b=e.target.closest('[data-fq]');if(!b)return;S.profile.freq=+b.dataset.fq;saveProfile();renderPer();cur=plan();swapOpen=-1;renderTraining()};
+$('#pPer').onchange=e=>{S.profile.per=e.target.checked;saveProfile();renderPer();cur=plan();swapOpen=-1;renderTraining()};
+$('#pRestart').onclick=()=>{const P=S.profile;P.cyc0=monOf(Date.now());P.dl=[];saveProfile();renderPer();cur=plan();swapOpen=-1;renderTraining();$('#pRestartMsg').textContent='Neuer Block ab dieser Woche: Woche 1, Ankommen.'};
 function renderEq(){const P=S.profile;for(const[m,L]of[['eqHome',EQH],['eqGym',EQG]]){const s=new Set(P[m]);$('#'+m).innerHTML=L.map(([k,l])=>`<button data-eq="${k}" aria-pressed="${s.has(k)}">${l}</button>`).join('')}}
 for(const m of['eqHome','eqGym'])$('#'+m).onclick=e=>{const b=e.target.closest('[data-eq]');if(!b)return;const a=S.profile[m],k=b.dataset.eq,i=a.indexOf(k);i<0?a.push(k):a.splice(i,1);if(m==='eqHome')S.profile.rings=a.includes('ringe');saveProfile();renderEq();cur=plan();swapOpen=-1;renderTraining();renderCatalog()};
 $('#bkSave').onclick=backupSave;$('#bkLoad').onclick=()=>$('#bkFile').click();$('#bkFile').onchange=e=>{const f=e.target.files[0];if(f)backupLoad(f);e.target.value=''};
 $('#reset').onclick=()=>{$('#resetAsk').innerHTML=' <button id="resetYes" class="ghost">Ja, wirklich löschen</button>'};
-$('#resetAsk').onclick=async e=>{if(e.target.id!=='resetYes')return;const old=S.sessions;S.sessions=[];S.profile.level=2;S.profile.weights={};saveProfile();if(db)for(const s of old)db.doc('data/users/'+uid+'/s_'+s.id).delete().catch(()=>{});$('#resetAsk').textContent=' Zurückgesetzt.';cur=plan();swapOpen=-1;renderAll()};
+$('#resetAsk').onclick=async e=>{if(e.target.id!=='resetYes')return;const old=S.sessions;S.sessions=[];S.profile.level=2;S.profile.weights={};S.profile.cyc0=monOf(Date.now());S.profile.dl=[];saveProfile();if(db)for(const s of old)db.doc('data/users/'+uid+'/s_'+s.id).delete().catch(()=>{});$('#resetAsk').textContent=' Zurückgesetzt.';cur=plan();swapOpen=-1;renderAll()};
 
 // Routing
 function route(){const v=(location.hash||'#training').slice(1);const ok=['training','fortschritt','uebungen','profil'].includes(v)?v:'training';document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+ok));document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));renderAll();window.scrollTo(0,0)}
@@ -884,7 +970,6 @@ function goHold(){const p=R.pl[R.i];R.phase='work';drawP();startTimer(p.v,()=>{a
 function closeP(){if('speechSynthesis' in window)speechSynthesis.cancel();stopTick();$('#player').classList.remove('on');document.body.style.overflow='';R=null;route()}
 
 // Feedback & Anpassung
-const RPE=['','Sehr leicht','Leicht','Leicht','Locker','Mittel','Etwas fordernd','Fordernd','Hart','Sehr hart','Maximal'];
 const AREAS=['Nacken','Oberer Rücken','Unterer Rücken','Schulter','Hüfte','Knie','Ausstrahlend / Kribbeln'];
 function finish(early){
   stopTick();
@@ -894,11 +979,8 @@ function finish(early){
 function drawFB(){
   const f=R.fb;
   $('#pw').innerHTML=`<h2 style="margin-top:12px">${f.early?'Einheit beendet':'Geschafft!'}</h2><p>${R.done.length} von ${R.pl.length} Übungen · ${Math.max(1,Math.round((Date.now()-R.t0)/60000))} Minuten</p>
-  ${f.rx?`<h3 style="margin-top:22px">Wie entspannt fühlst du dich?</h3><p class="muted" style="color:#d9c9dd">${f.rlx?f.rlx+' von 10':'1 = gar nicht, 10 = völlig entspannt'}</p>
-  <div class="scale r" id="fRlx">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-v="${n}" aria-pressed="${f.rlx===n}">${n}</button>`).join('')}</div>`:`<h3 style="margin-top:22px">Wie anstrengend war es? (RPE)</h3><p class="muted" style="color:#d9c9dd">${f.rpe?f.rpe+' · '+RPE[f.rpe]:'1 = sehr leicht, 10 = maximal'}</p>
-  <div class="scale r" id="fRpe">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-v="${n}" aria-pressed="${f.rpe===n}">${n}</button>`).join('')}</div>`}
-  <h3 style="margin-top:22px">Hattest du Schmerzen?</h3><p style="color:#d9c9dd">${f.pain===null?'0 = keine, 10 = stärkste vorstellbare':f.pain+' von 10'}</p>
-  <div class="scale" id="fPain">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-v="${n}" aria-pressed="${f.pain===n}">${n}</button>`).join('')}</div>
+  ${f.rx?`<h3 style="margin-top:22px">Wie entspannt fühlst du dich?</h3>${optBtns('fRlx',RLXO,f.rlx)}`:`<h3 style="margin-top:22px">Wie anstrengend war's?</h3><p style="color:#d9c9dd;margin:4px 0 0">Denk an die letzten Sätze. Wie viel wäre noch gegangen?</p>${optBtns('fRpe',EFFO,f.rpe)}<p style="margin:8px 0 0"><small style="color:#d9c9dd">Bei Halteübungen gilt dasselbe mit Sekunden statt Wiederholungen.</small></p>`}
+  <h3 style="margin-top:22px">Hat etwas wehgetan?</h3><p style="color:#d9c9dd;margin:4px 0 0">Muskelbrennen und Muskelkater zählen nicht.</p>${optBtns('fPain',PAINO,f.pain)}
   ${f.pain>0?`<h3 style="margin-top:18px">Wo?</h3><div class="chips" id="fAreas">${AREAS.map(a=>`<button data-a="${a}" aria-pressed="${f.areas.includes(a)}">${a}</button>`).join('')}</div>`:''}
   <h3 style="margin-top:18px">Notiz</h3><textarea id="fNote" maxlength="300" placeholder="Was lief gut, was war schwierig?">${esc(f.note)}</textarea>
   <div class="prow"><button class="big" id="fSave" ${(f.rx?f.rlx:f.rpe)&&f.pain!==null?'':'disabled style="opacity:.5"'}>Speichern</button><button id="fDiscard">Nicht speichern</button></div>`;
@@ -925,12 +1007,16 @@ $('#pw').addEventListener('click',e=>{
   else if(b.dataset.a){const i=f.areas.indexOf(b.dataset.a);i<0?f.areas.push(b.dataset.a):f.areas.splice(i,1);drawFB()}
   else if(b.id==='fDiscard')closeP();
   else if(b.id==='fSave'&&(f.rx?f.rlx:f.rpe)&&f.pain!==null){
-    const before=S.profile.level,a=f.rx?relaxMsg(before,f.rlx,f.pain,f.areas):adapt(before,f.rpe,f.pain,f.areas);
-    const s={id:Date.now().toString(36),ts:Date.now(),mode:f.rx?'relax':S.profile.mode,dur:S.profile.dur,level:before,lvlAfter:a.L,rpe:f.rx?null:f.rpe,...(f.rx?{rlx:f.rlx}:{}),pain:f.pain,areas:f.areas.slice(),note:f.note.trim().slice(0,300),mins:Math.max(1,Math.round((Date.now()-R.t0)/60000)),done:R.done.slice(),kg:{...R.kg}};
-    for(const [id,kg] of Object.entries(R.kg)){const sug=f.pain>=4||f.rpe>=9?Math.max(0,kg-2.5):(f.rpe<=6&&f.pain<=2?kg+2.5:kg);S.profile.weights[id]={kg,sug}}
+    const before=S.profile.level,cy=f.rx?null:cycle(),a=f.rx?relaxMsg(before,f.rlx,f.pain,f.areas):adapt(before,f.rpe,f.pain,f.areas);
+    if(cy&&cy.wk===4){if(a.L>before){a.L=before;a.msg='Gut so, die Erholungswoche soll sich leichter anfühlen. Dein Level steigt diesmal nicht, das ist Absicht.'}else if(a.L===before&&!a.alarm)a.msg+=' In der Erholungswoche steigt dein Level nicht. Das ist Absicht.'}
+    const sets={};for(const p of R.pl)if(p.ph==='main'&&R.done.includes(p.e.id))sets[p.e.id]=p.sets;
+    const s={id:Date.now().toString(36),ts:Date.now(),mode:f.rx?'relax':S.profile.mode,dur:S.profile.dur,level:before,lvlAfter:a.L,rpe:f.rx?null:f.rpe,...(f.rx?{rlx:f.rlx}:{}),pain:f.pain,areas:f.areas.slice(),note:f.note.trim().slice(0,300),mins:Math.max(1,Math.round((Date.now()-R.t0)/60000)),done:R.done.slice(),kg:{...R.kg},...(cy?{wk:cy.wk,sets}:{sets})};
+    for(const [id,kg] of Object.entries(R.kg)){const sug=f.pain>=4||f.rpe>=9?Math.max(0,kg-2.5):(f.rpe<=6&&f.pain<=2&&!(cy&&cy.wk===4)?kg+2.5:kg);S.profile.weights[id]={kg,sug}}
     S.sessions.push(s);S.profile.level=a.L;saveSession(s);saveProfile();cur=plan();swapOpen=-1;
+    let wkTxt='',bil='';if(cy){const c2=cycle(),fq=c2?c2.freq:3,nn=cy.n+1;wkTxt=`<p style="margin:0 0 8px">Woche ${cy.wk} von 4: ${nn} von ${fq} ${fq===1?'Einheit':'Einheiten'} geschafft.${nn>=fq?' Wochenziel erreicht!':''}</p>`;
+     if(cy.wk===4&&nn===fq){const sm=blockSum({s:cy.bs,e:nextMon(cy.mon)});if(sm)bil=`<div class="alert" style="background:var(--ok)"><b>Block geschafft!</b> ${sm.n} Einheiten in ${fmtMins(sm.mins)}, Level ${lv(sm.L0)} → ${lv(sm.L1)}. Ab Montag startet dein nächster Block.</div>`}}
     $('#pw').innerHTML=`<h2 style="margin-top:12px">Gespeichert</h2>${a.alarm?`<div class="alert">${a.msg}</div>`:`<p style="font-size:18px">${a.msg}</p>`}
-    <div class="stats" style="margin:18px 0"><div class="stat" style="background:rgba(255,255,255,.08);border:0"><b>${before.toFixed(1).replace('.',',')}</b>Level vorher</div><div class="stat" style="background:var(--hero);color:#1d1526;border:0"><b>${a.L.toFixed(1).replace('.',',')}</b>Level nächste Einheit</div></div>
+    ${bil}<div class="stats" style="margin:18px 0"><div class="stat" style="background:rgba(255,255,255,.08);border:0"><b>${before.toFixed(1).replace('.',',')}</b>Level vorher</div><div class="stat" style="background:var(--hero);color:#1d1526;border:0"><b>${a.L.toFixed(1).replace('.',',')}</b>Level nächste Einheit</div></div>${wkTxt}
     <div class="prow"><button class="big" id="fClose">Fertig</button></div>`;
     const got=badges().filter(x=>x.g).length;if(got>(R.badges||0))toast('Neuer Erfolg freigeschaltet');
   }

@@ -20,7 +20,8 @@ js/app.js               gesamte Logik:
                           Zeile ~676  propItems Geräte und Requisiten (Ringe, Bank, Wand, Langhantel …)
                           Zeile ~735  render3d  SVG-Renderer
                           Zeile ~831  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
-                          Zeile ~908  adapt()   Level-Anpassung nach Anstrengung (RPE) und Schmerz
+                          Zeile ~990  adapt()   Level-Anpassung nach Anstrengung und Schmerz (Antworten in Worten, intern Stufen 1–10)
+                          Zeile ~232  cycle()   4-Wochen-Block (Ankommen, Aufbauen, Fordern, Erholen), wkDose, Wochenziel pro Körperregion
 fonts/                  woff2-Dateien
 icons/                  App-Icons (192, 512, maskable, Apple)
 manifest.webmanifest    Name, Farben, Icons, Startseite

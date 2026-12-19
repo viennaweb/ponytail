@@ -49,10 +49,12 @@
     </div>
   </div>
   <section class="band"><div class="wrap">
+    <div class="card blk" id="blkCard"><div><h3 id="blkTitle"></h3><div class="wkbar" id="wkBar"></div><p id="blkTxt"></p><p id="blkCnt"></p><p id="blkOpen" class="muted"></p><div id="blkAct"></div><p><button class="lnk" id="blkInfo">Wie funktioniert das?</button></p></div><div><div id="blkMap"></div><p class="muted" style="font-size:12px;text-align:center;margin:4px 0 0">grau = diese Woche noch nichts<br>hell = angefangen · kräftig = Wochenziel erreicht</p></div></div>
+    <p></p>
     <div class="card focus"><div><h3>Was willst du trainieren?</h3><p class="muted">Tippe Körperregionen an. Ponytail stellt deine Einheiten dann bevorzugt aus Übungen zusammen, die genau dort arbeiten.</p><p id="focusTxt"></p><button class="ghost" id="focusClear" style="min-height:36px;padding:4px 12px;font-size:14px">Auswahl löschen</button></div><div id="focusMap"></div></div>
     <p></p>
     <div class="grid3">
-      <div class="card"><h3>So passt sich Ponytail an</h3><p class="muted">Zielbereich ist eine Anstrengung (RPE) von 6 bis 8. Darunter steigt dein Level, darüber sinkt es. Schmerz hat immer Vorrang: Ab 4 von 10 wird leichter, ab 6 rät die App zur Pause und zur Abklärung.</p></div>
+      <div class="card"><h3>So passt sich Ponytail an</h3><p class="muted">Nach jeder Einheit sagst du, wie anstrengend es war. „Fordernd“ ist genau richtig. War es leichter, steigt dein Level, war es zu viel, sinkt es. Schmerz hat immer Vorrang. Dazu plant Ponytail in Blöcken von 4 Wochen mit einer Erholungswoche.</p><p style="margin:8px 0 0"><button class="lnk" data-info="1">So wirst du stärker</button></p></div>
       <div class="card"><h3>Zuhause</h3><p class="muted">Ohne Geräte oder mit Handtuch, Besenstiel, Wasserflaschen, Rucksack, Buch, Turnringen oder Kettlebell. Deine Ausrüstung wählst du im Profil.</p></div>
       <div class="card"><h3>Entspannen</h3><p class="muted">Ruhiger Fluss aus Dehn- und Mobilisationsübungen für Nacken, Schultern, Wirbelsäule, Hüfte und Sprunggelenke. Jede Position 45 bis 60 Sekunden, mit Atemführung und Stimme, zum Schluss Bauchatmung.</p></div>
       <div class="card"><h3>Gym</h3><p class="muted">Kabelzug, Latzug, Rudermaschine, Hyperextension, Butterfly, Beinpresse, Bank, Langhantel, Kurzhanteln und Kettlebell. Gewichte werden pro Übung gemerkt.</p></div>
@@ -68,7 +70,7 @@
     <p class="muted" id="progSub"></p>
     <div class="stats" id="stats"></div>
     <h3 style="margin-top:28px">Level und Beschwerden pro Einheit</h3>
-    <p class="muted">Balken zeigen dein Level, rote Balken Einheiten mit Schmerz ab 4 von 10.</p>
+    <p class="muted">Balken zeigen dein Level, rote Balken Einheiten mit deutlichen Schmerzen.</p>
     <div class="chart" id="chart"></div>
     <h3 style="margin-top:28px">Erfolge</h3>
     <div class="badges" id="badges" style="margin-top:12px"></div>
@@ -94,6 +96,7 @@
     <div class="field"><label for="pName">Dein Name (optional)</label><input id="pName" style="border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;font-size:16px"></div>
     <div class="card" style="margin:14px 0" id="condCard"><h3>Beschwerden und Ziele</h3><p class="muted">Wähle aus, was auf dich zutrifft. Ponytail plant dann bevorzugt passende Übungen ein und lässt ungeeignete weg.</p><div id="condSel"></div><div id="condHints"></div></div>
     <div class="field"><label for="pLvl">Aktuelles Level (1 bis 10)</label><input id="pLvl" type="range" min="1" max="10" step="0.1"><span class="muted" id="pLvlTxt"></span></div>
+    <div class="card" style="margin:14px 0" id="perCard"><h3>Trainingsplan</h3><p class="muted">Wie oft willst du pro Woche trainieren? Ponytail verteilt die Übungen so, dass jede Körperregion pro Woche genug bekommt.</p><div class="filters" id="pFreq" role="group" aria-label="Einheiten pro Woche"></div><label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="pPer" style="width:22px;height:22px"> Wochenplan mit Erholungswoche</label><p class="muted" id="pPerTxt" style="margin:6px 0 0"></p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button id="pRestart" class="ghost">Block neu starten</button><button class="ghost" data-info="1">So wirst du stärker</button></div><p class="muted" id="pRestartMsg" style="margin:6px 0 0"></p></div>
     <div class="field"><label for="pRest">Pause zwischen Sätzen</label><select id="pRest"><option value="0.7">Kurz</option><option value="1">Normal</option><option value="1.5">Lang</option></select></div>
     <div class="card" style="margin-top:18px" id="eqCard"><h3>Meine Ausrüstung</h3><p class="muted">Tippe an, was du hast. Ponytail plant nur Übungen ein, für die deine Ausrüstung reicht. Wand, Boden und Matte setzt die App immer voraus.</p><h3 style="font-size:16px;margin-top:14px">Zuhause</h3><div class="filters" id="eqHome"></div><h3 style="font-size:16px">Gym</h3><div class="filters" id="eqGym"></div></div>
     <p class="muted" id="syncInfo"></p>
