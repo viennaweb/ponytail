@@ -10,7 +10,7 @@ adb install -r test.apk
 shot() { adb exec-out screencap -p > "test/$1.png"; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb pull /sdcard/u.xml "test/$1.xml" >/dev/null 2>&1 || true
   echo "== $1: $(adb shell dumpsys window | grep -m1 mCurrentFocus)"; grep -o 'text="[^"]\+"' "test/$1.xml" | head -20 || true; }
 open() { adb shell am start -W -a android.intent.action.VIEW -d "'$1'" "$PKG" >/dev/null; sleep 6; }
-fail() { echo "::error::$1"; adb logcat -d | grep 'ActivityTaskManager\|ActivityManager\|ermission\|PonytailHealth\|ealthConnect\|AndroidRuntime: .*xception' | grep -v 'WindowManager\|CoreBack\|ApkAssets\|nativeloader\|SafetySource\|dynamic_index\|SQLiteLog' | cut -c1-420 | head -70; exit 1; }
+fail() { echo "::error::$1"; adb logcat -d | grep 'START u0\|Killing\|Force\|has died\|PonytailHealth\|PermissionsActivity\|OnboardingActivity\|HealthConnect[A-Z]\|FATAL' | grep -v 'WindowManager\|CoreBack\|ApkAssets\|nativeloader' | cut -c1-380 | tail -45; exit 1; }
 # Tippt auf den Text und wartet, bis er da ist
 tap() { for _ in 1 2 3 4 5 6 7 8; do
     adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; B=$(adb shell cat /sdcard/u.xml | grep -oP "text=\"$1\"[^>]*bounds=\"\K[^\"]+" | head -1 || true)
