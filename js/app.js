@@ -417,7 +417,7 @@ function renderProgress(){
 // aR/aL/lR/lL = [Flexion, Abduktion] proximal + [Flexion, Abduktion] distal (0 = Richtung Füße, 90 = nach vorn, 180 = Richtung Kopf)
 const RD=Math.PI/180;
 const LEN={sp:17.5,nk:7,hr:10,ua:27,fa:25,th:40,sh:38,ft:11,hd:7,hip:7.5,shw:12};
-const P0={py:-1,wy:0,bp:0,ry:0,rl:0,px:0,pz:0,sf:0,ss:0,st:0,nf:0,ns:0,nt:0,hf:0,aR:[0,8,0,8],aL:[0,8,0,8],lR:[0,4,0,4],lL:[0,4,0,4],pfR:0,pfL:0,to:0,sh:0};
+const P0={py:-1,wy:0,bp:0,ry:0,rl:0,px:0,pz:0,sf:0,ss:0,st:0,nf:0,ns:0,nt:0,hf:0,aR:[0,8,0,8],aL:[0,8,0,8],lR:[0,4,0,4],lL:[0,4,0,4],pfR:0,pfL:0,to:0,sh:0,pr:0};
 const v3={ad:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sb:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],ml:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],dt:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],ln:a=>Math.hypot(a[0],a[1],a[2]),nm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},cr:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]};
 const {ad,sb,ml,dt,nm}=v3;
 const ap=(M,v)=>[M[0][0]*v[0]+M[1][0]*v[1]+M[2][0]*v[2],M[0][1]*v[0]+M[1][1]*v[1]+M[2][1]*v[2],M[0][2]*v[0]+M[1][2]*v[1]+M[2][2]*v[2]];
@@ -450,11 +450,12 @@ function fkR(q){
   const C=M,top=p,shc=sb(top,ml(C[1],3));
   const N=mm(mm(mm(C,rZ(-q.nf)),rX(q.ns)),rY(q.nt)),nt=ad(top,ml(N[1],LEN.nk));
   const H=mm(N,rZ(-q.hf)),head=ad(nt,ml(H[1],LEN.hr+2));
+  // pr = Schulterblätter bewusst vorschieben (+) oder zusammenziehen (-), in cm
   // Schulterblatt folgt dem Arm: Heben ab 60° Elevation, Vorschieben beim Greifen nach vorn, Zurückziehen beim Rudern/Öffnen; Atmung hebt die Schultern leicht
   const scap=(a,sg)=>{const d=ldir(C,a[0],a[1],sg),el=Math.acos(Math.max(-1,Math.min(1,-dt(d,C[1]))))/RD;
     const up=3.2*sm(Math.max(0,Math.min(1,(el-60)/120)))+.6*(q.br||0)+(q.sh||0);
     let fw=a[0]>0?2.2*Math.max(0,Math.cos(a[1]*RD))*(a[0]<=90?Math.sin(a[0]*RD):Math.max(0,Math.min(1,(200-a[0])/30))):0;
-    if(a[0]<0)fw-=3*Math.min(1,-a[0]/45);if(a[1]>90)fw-=2.5*Math.min(1,(a[1]-90)/60);
+    fw+=q.pr||0;if(a[0]<0)fw-=3*Math.min(1,-a[0]/45);if(a[1]>90)fw-=2.5*Math.min(1,(a[1]-90)/60);
     return ad(ad(ml(C[1],up),ml(C[0],fw)),ml(C[2],sg*(LEN.shw+Math.min(0,fw)*.4)))};
   const shR=ad(shc,scap(q.aR,1)),shL=ad(shc,scap(q.aL,-1));
   const hR=ad(O,ml(R[2],LEN.hip)),hL=ad(O,ml(R[2],-LEN.hip));
@@ -502,7 +503,9 @@ function solve(q,pins,tg,pivot){
     if(pins&&pins.length){const M={hR:f.aR[2],hL:f.aL[2],fR:f.lR[2],fL:f.lL[2]};let dy=0;let dv=[0,0,0];const hp=(pivot==='feet'||pivot==='feet3')&&pins.some(p=>p[0]==='f')?pins.filter(p=>p[0]==='f'):pins;for(const e of hp)dv=ad(dv,sb(tg[e],M[e]));dv=ml(dv,1/hp.length);if(!pivot||pivot==='feet'){dv[0]=0;dv[2]=0}f=mapF(f,p=>ad(p,dv));
       const mn=Math.min(...partsR(f).filter(p=>!p[3]).map(([a,b,r])=>Math.min(a[1],b[1])-r));if(mn<0)f=mapF(f,p=>[p[0],p[1]-mn,p[2]])}
     else f=snap(f)}
-  if(pins&&pins.length){for(const e of pins){const[k,l1,l2]=EFF[e];if(tg[e])f[k]=k[0]==='l'?hinge(ik(f[k],tg[e],l1,l2,[f.R[2],1]),f.R[2],-1,155):hinge(ik(f[k],tg[e],l1,l2,[f.C[2],-1]),f.C[2],1,150)}f=ends(f);
+  if(pins&&pins.length){for(const e of pins){const[k,l1,l2]=EFF[e];
+    // gestreckte Beine, die schon am Ziel stehen, nicht durch die IK einknicken
+    if(pivot==='feet3'&&e[0]==='f'&&tg[e]&&v3.ln(sb(f[k][2],tg[e]))<.05)continue;if(tg[e])f[k]=k[0]==='l'?hinge(ik(f[k],tg[e],l1,l2,[f.R[2],1]),f.R[2],-1,155):hinge(ik(f[k],tg[e],l1,l2,[f.C[2],-1]),f.C[2],1,150)}f=ends(f);
     // Sicherung: nach der IK darf kein Körperteil im Boden stecken
     const mn=Math.min(...partsR(f).filter(p=>!p[3]&&!p[4]&&!(p[5]&&q.py>0)).map(([a,b,r])=>Math.min(a[1],b[1])-r));if(mn<0)f=mapF(f,p=>[p[0],p[1]-mn,p[2]])}
   return floorClamp(f);
@@ -532,7 +535,8 @@ schmetterling:{k:[{py:9,bp:18,lR:[102,58,154,-68],lL:[102,58,154,-68],aR:[20,2,5
 wadenwand:{k:[{py:74,bp:16,lR:[36,-21,77,21],lL:[-12,16,-158,-169],aR:[96,-37,49,54],aL:[96,-37,49,54],pfL:-10,pin:ALL},{py:74,px:6,bp:18,lR:[34,-24,47,29],lL:[-13,2,-14,1],aR:[64,64,119,-47],aL:[64,64,119,-47],pfL:-10,pin:ALL}],d:2,p:'wallf',tgt:{fR:[25,5.3,10],fL:[-35,5.3,-10],hR:[48,118,18],hL:[48,118,-18]}},
 gelenkkreisen:{k:[{...SEATED,lR:[90,8,50,8],pfR:30,to:0,aR:[60,14,80,14],aL:[60,14,80,14],pin:'fL'},{...SEATED,lR:[90,8,50,8],pfR:0,to:22,aR:[60,14,92,24],aL:[60,14,92,24],pin:'fL'},{...SEATED,lR:[90,8,50,8],pfR:-15,to:0,aR:[60,14,104,14],aL:[60,14,104,14],pin:'fL'},{...SEATED,lR:[90,8,50,8],pfR:0,to:-18,aR:[60,14,92,4],aL:[60,14,92,4],pin:'fL'}],d:.9,loop:1,cyc:1,p:'stool'},
 bauchatmung:{k:[{...SUPK,aR:[18,28,100,-50],aL:[18,28,100,-50],pin:'fR fL'},{...SUPK,sf:-3,aR:[18,28,100,-50],aL:[18,28,100,-50],pin:'fR fL'}],d:3,p:'mat',tempo:[4,.3,6,.4]},
-wandliegestuetz:{k:[{bp:24,aR:[66,14,66,14],aL:[66,14,66,14],lR:[0,6,0,6],lL:[0,6,0,6],pfR:20,pfL:20,pin:'hR hL fR fL'},{bp:31,aR:[50,30,120,-10],aL:[50,30,120,-10],lR:[0,6,0,6],lL:[0,6,0,6],pfR:30,pfL:30,pin:'hR hL fR fL'}],d:1.5,p:'wallf',pivot:'feet3'},
+// Start: Arme gestreckt auf Schulterhöhe, Schulterblätter vorgeschoben (pr) -> neutral -> Brust zur Wand, Oberarme etwa 45° vom Rumpf
+wandliegestuetz:{k:[{bp:6,pr:4,aR:[86,3,90,3],aL:[86,3,90,3],lR:[0,3,0,3],lL:[0,3,0,3],pfR:8,pfL:8,pin:ALL},{bp:7.4,aR:[76,8,98,-2],aL:[76,8,98,-2],lR:[0,3,0,3],lL:[0,3,0,3],pfR:8,pfL:8,pin:ALL},{bp:22.5,pr:-3,aR:[10,28,150,-34],aL:[10,28,150,-34],lR:[0,3,0,3],lL:[0,3,0,3],pfR:8,pfL:8,pin:ALL}],d:1.5,tempo:[.8,.6,1.4,.4],inv:1,p:'wallf',pivot:'feet3',palm:1},
 iyt:{k:[{bp:60,lR:[75,6,40,6],lL:[75,6,40,6],aR:[60,8,60,8],aL:[60,8,60,8],pin:'fR fL'},{bp:60,lR:[75,6,40,6],lL:[75,6,40,6],aR:[175,10,175,10],aL:[175,10,175,10],pin:'fR fL'},{bp:60,lR:[75,6,40,6],lL:[75,6,40,6],aR:[60,8,60,8],aL:[60,8,60,8],pin:'fR fL'},{bp:60,lR:[75,6,40,6],lL:[75,6,40,6],aR:[160,40,160,40],aL:[160,40,160,40],pin:'fR fL'},{bp:60,lR:[75,6,40,6],lL:[75,6,40,6],aR:[60,8,60,8],aL:[60,8,60,8],pin:'fR fL'},{bp:60,lR:[75,6,40,6],lL:[75,6,40,6],aR:[90,85,90,85],aL:[90,85,90,85],pin:'fR fL'}],d:1.4,loop:1,slerp:1},
 kobra:{k:[{...PR,aR:[9,30,177,-7],aL:[9,30,177,-7],nf:-4,pin:'hR hL'},{...PR,sf:-30,nf:-14,aR:[9,30,177,-7],aL:[9,30,177,-7],pin:'hR hL'}],d:1.8,p:'mat'},
 welpe:{k:[{...QD},{...QD,bp:128,sf:-24,nf:-6,lR:[128,6,38,6],lL:[128,6,38,6],aR:[178,12,178,12],aL:[178,12,178,12],pin:'fR fL'}],d:2,p:'mat',slerp:1,pivot:'feet3'},
@@ -731,6 +735,8 @@ function frameAt(s,t){
     if(s.H2){const g=dq=>v3.ln(sb(ml(ad(mk(dq).aR[2],mk(dq).aL[2]),.5),s.H2))-s.L2;let lo=-40,hi=40;if(g(lo)*g(hi)<0){for(let i=0;i<24;i++){const m=(lo+hi)/2;(g(lo)*g(m)<=0)?hi=m:lo=m}return floorClamp(mk((lo+hi)/2))}}
     return floorClamp(mk(0))}
   const f=solve(q,pins,s.tg,s.a.pivot);
+  // Handflächen flach an der Wand, Finger nach oben
+  if(s.a.palm)for(const k of['R','L'])f['hn'+k]=ad(f['a'+k][2],[0,LEN.hd,0]);
   if(s.a.wallArms&&s.wx!=null)return wallArms(f,s.wx);
   if(s.a.frameArms)return frameArms(f,s.fx,pins.includes('hR')?s.tg:null);
   return s.a.grip?grip(f,s.W):f;
