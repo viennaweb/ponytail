@@ -7,9 +7,10 @@ BT=$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | grep -v -- - | s
 keytool -genkeypair -keystore t.jks -storepass testtest -alias t -keyalg RSA -keysize 2048 -dname CN=test 2>/dev/null
 "$BT/apksigner" sign --ks t.jks --ks-pass pass:testtest --out test.apk ponytail-health-unsigned.apk
 adb install -r test.apk
-shot() { adb exec-out screencap -p > "test/$1.png"; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb pull /sdcard/u.xml "test/$1.xml" >/dev/null 2>&1 || true; }
+shot() { adb exec-out screencap -p > "test/$1.png"; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb pull /sdcard/u.xml "test/$1.xml" >/dev/null 2>&1 || true
+  echo "== $1: $(adb shell dumpsys window | grep -m1 mCurrentFocus)"; grep -o 'text="[^"]\+"' "test/$1.xml" | head -20 || true; }
 open() { adb shell am start -W -a android.intent.action.VIEW -d "'$1'" "$PKG" >/dev/null; sleep 6; }
-fail() { echo "::error::$1"; exit 1; }
+fail() { echo "::error::$1"; adb logcat -d | grep -i 'ponytail\|AndroidRuntime\|healthconnect' | tail -40; exit 1; }
 NOW=$(($(date +%s) * 1000)); D=86400000
 adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 5; shot 1-start
 open "ponytail://health?s=abc1,$((NOW - 3600000)),25,home"; shot 2-erlaubnis

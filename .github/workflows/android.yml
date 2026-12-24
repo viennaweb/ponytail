@@ -15,6 +15,8 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" >/dev/null
       - run: android/build.sh
+      # Zum Signieren außerhalb von GitHub: das fertige, unsignierte APK steht auch im Protokoll
+      - run: sha256sum android/out/ponytail-health-unsigned.apk && base64 -w 0 android/out/ponytail-health-unsigned.apk
       - uses: actions/upload-artifact@v6
         with: { name: apk, path: android/out/ponytail-health-unsigned.apk }
       - name: KVM freigeben
