@@ -111,7 +111,7 @@ public class MainActivity extends Activity {
     text(l, granted() ? "Zugriff ist erlaubt. Deine Einheiten kommen aus Ponytail und werden in Health Connect eingetragen."
         : "Damit deine Einheiten in Samsung Health landen, braucht diese App die Erlaubnis, Trainings in Health Connect einzutragen.", 18);
     if (!granted()) button(l, "Zugriff erlauben", () -> requestPermissions(new String[] {PERM}, 1));
-    button(l, "Health Connect öffnen", () -> startActivity(new Intent(HealthConnectManager.ACTION_HEALTH_HOME_SETTINGS)));
+    button(l, "Health Connect öffnen", () -> startActivity(new Intent("android.health.connect.action.HEALTH_HOME_SETTINGS")));
     text(l, "Damit Samsung Health die Einträge übernimmt: in Health Connect unter App-Berechtigungen „Samsung Health“ das Lesen von Trainings erlauben und Samsung Health danach einmal öffnen.", 16);
     text(l, "Datenschutz: Übertragen werden nur Beginn, Dauer und Art der Einheit. Die Daten bleiben auf deinem Handy in Health Connect. Diese App liest keine Gesundheitsdaten und hat keinen Internetzugriff.", 14);
     ScrollView s = new ScrollView(this);
