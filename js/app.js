@@ -199,6 +199,10 @@ function backupLoad(file){const rd=new FileReader();rd.onload=()=>{let o;try{o=J
  S.sessions=S.sessions.concat(add).sort((a,b)=>a.ts-b.ts);S.profile=Object.assign(S.profile,o.profile);saveProfile();for(const s of add)saveSession(s);
  cur=plan();swapOpen=-1;renderAll();$('#bkMsg').textContent='Wiederhergestellt: '+add.length+' Einheiten übernommen, Level '+S.profile.level.toFixed(1).replace('.',',')+'.'};rd.readAsText(file)}
 
+// Samsung Health: Einheiten gehen per Link an die Zusatz-App (Repo: android/), die sie in Health Connect einträgt. Nur Android, nicht im Claude-Artifact.
+const shOk=()=>/Android/.test(navigator.userAgent)&&!window.claude;
+const shSend=a=>{if(a.length)location.href='ponytail://health?s='+a.map(s=>[s.id,s.ts,s.mins,s.mode].join()).join(';')};
+
 // Auswahl
 function rng(seed){let x=seed*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280}}
 // Fokus-Regionen: Übungen mit passender Haupt- (2) oder Nebenregion (1) zuerst
@@ -906,6 +910,7 @@ $('#exList').onclick=e=>{const b=e.target.closest('[data-hide]');if(!b)return;co
 // Profil
 function renderProfile(){
   const P=S.profile;$('#pName').value=P.name||'';renderCond();$('#pLvl').value=P.level;$('#pLvlTxt').textContent='Level '+P.level.toFixed(1).replace('.',',');$('#pRest').value=String(P.rest);renderEq();renderPer();
+  $('#shCard').hidden=!shOk();$('#shOn').checked=!!P.sh;
   $('#syncInfo').textContent=db?'Deine Daten werden privat in deinem Claude-Konto gespeichert und sind auf allen Geräten verfügbar.':'Deine Daten werden in diesem Browser gespeichert.';
 }
 $('#pName').onchange=e=>{S.profile.name=e.target.value.trim().slice(0,40);saveProfile()};
@@ -922,6 +927,7 @@ $('#pPer').onchange=e=>{S.profile.per=e.target.checked;saveProfile();renderPer()
 $('#pRestart').onclick=()=>{const P=S.profile;P.cyc0=monOf(Date.now());P.dl=[];saveProfile();renderPer();cur=plan();swapOpen=-1;renderTraining();$('#pRestartMsg').textContent='Neuer Block ab dieser Woche: Woche 1, Ankommen.'};
 function renderEq(){const P=S.profile;for(const[m,L]of[['eqHome',EQH],['eqGym',EQG]]){const s=new Set(P[m]);$('#'+m).innerHTML=L.map(([k,l])=>`<button data-eq="${k}" aria-pressed="${s.has(k)}">${l}</button>`).join('')}}
 for(const m of['eqHome','eqGym'])$('#'+m).onclick=e=>{const b=e.target.closest('[data-eq]');if(!b)return;const a=S.profile[m],k=b.dataset.eq,i=a.indexOf(k);i<0?a.push(k):a.splice(i,1);if(m==='eqHome')S.profile.rings=a.includes('ringe');saveProfile();renderEq();cur=plan();swapOpen=-1;renderTraining();renderCatalog()};
+$('#shOn').onchange=e=>{S.profile.sh=e.target.checked;saveProfile()};$('#shAll').onclick=()=>shSend(S.sessions);
 $('#bkSave').onclick=backupSave;$('#bkLoad').onclick=()=>$('#bkFile').click();$('#bkFile').onchange=e=>{const f=e.target.files[0];if(f)backupLoad(f);e.target.value=''};
 $('#reset').onclick=()=>{$('#resetAsk').innerHTML=' <button id="resetYes" class="ghost">Ja, wirklich löschen</button>'};
 $('#resetAsk').onclick=async e=>{if(e.target.id!=='resetYes')return;const old=S.sessions;S.sessions=[];S.profile.level=2;S.profile.weights={};S.profile.cyc0=monOf(Date.now());S.profile.dl=[];saveProfile();if(db)for(const s of old)db.doc('data/users/'+uid+'/s_'+s.id).delete().catch(()=>{});$('#resetAsk').textContent=' Zurückgesetzt.';cur=plan();swapOpen=-1;renderAll()};
@@ -1051,6 +1057,7 @@ $('#pw').addEventListener('click',e=>{
     $('#pw').innerHTML=`<h2 style="margin-top:12px">Gespeichert</h2>${a.alarm?`<div class="alert">${a.msg}</div>`:`<p style="font-size:18px">${a.msg}</p>`}
     ${bil}<div class="stats" style="margin:18px 0"><div class="stat" style="background:rgba(255,255,255,.08);border:0"><b>${before.toFixed(1).replace('.',',')}</b>Level vorher</div><div class="stat" style="background:var(--hero);color:#1d1526;border:0"><b>${a.L.toFixed(1).replace('.',',')}</b>Level nächste Einheit</div></div>${wkTxt}
     <div class="prow"><button class="big" id="fClose">Fertig</button></div>`;
+    if(S.profile.sh&&shOk())shSend([s]);
     const got=badges().filter(x=>x.g).length;if(got>(R.badges||0))toast('Neuer Erfolg freigeschaltet');
   }
   else if(b.id==='fClose'){closeP();location.hash='#fortschritt'}

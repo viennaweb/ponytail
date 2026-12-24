@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.viennaweb.ponytail.health"
+    android:versionCode="1" android:versionName="1.0">
+  <!-- 34 = Android 14: ab da ist Health Connect Teil von Android, die App braucht keine Bibliotheken -->
+  <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="35"/>
+  <uses-permission android:name="android.permission.health.WRITE_EXERCISE"/>
+  <application android:label="Ponytail Health" android:icon="@mipmap/ic" android:theme="@style/App" android:allowBackup="false">
+    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:taskAffinity="" android:configChanges="orientation|screenSize|uiMode">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="ponytail" android:host="health"/>
+      </intent-filter>
+    </activity>
+    <!-- Pflicht für Health Connect: Seite, die erklärt, wofür der Zugriff gebraucht wird -->
+    <activity-alias android:name=".PermissionInfo" android:targetActivity=".MainActivity" android:exported="true"
+        android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/>
+        <category android:name="android.intent.category.HEALTH_PERMISSIONS"/>
+      </intent-filter>
+    </activity-alias>
+  </application>
+</manifest>

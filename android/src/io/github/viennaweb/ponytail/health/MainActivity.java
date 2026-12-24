@@ -1,0 +1,135 @@
+package io.github.viennaweb.ponytail.health;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.health.connect.HealthConnectException;
+import android.health.connect.HealthConnectManager;
+import android.health.connect.InsertRecordsResponse;
+import android.health.connect.datatypes.Device;
+import android.health.connect.datatypes.ExerciseSessionRecord;
+import android.health.connect.datatypes.ExerciseSessionType;
+import android.health.connect.datatypes.Metadata;
+import android.health.connect.datatypes.Record;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.OutcomeReceiver;
+import android.util.Log;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Nimmt Einheiten von der Ponytail-Web-App entgegen und schreibt sie in Health Connect.
+ * Samsung Health liest sie von dort. Link: ponytail://health?s=id,ende,minuten,modus;id,ende,…
+ * (ende = Millisekunden seit 1970, modus = home | gym | relax)
+ */
+public class MainActivity extends Activity {
+  static final String PERM = "android.permission.health.WRITE_EXERCISE", TAG = "PonytailHealth";
+
+  @Override protected void onCreate(Bundle b) { super.onCreate(b); if (b == null) handle(); else show(null); }
+  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handle(); }
+
+  boolean granted() { return checkSelfPermission(PERM) == PackageManager.PERMISSION_GRANTED; }
+
+  void handle() {
+    Uri u = getIntent().getData();
+    if (u == null) show(null);
+    else if (granted()) send(u);
+    else requestPermissions(new String[] {PERM}, 1);
+  }
+
+  @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+    Uri u = getIntent().getData();
+    if (granted() && u != null) send(u);
+    else show(granted() ? null : "Der Zugriff wurde nicht erlaubt. Ohne ihn kann nichts übertragen werden.");
+  }
+
+  /** Der Link kann von jeder Webseite kommen, deshalb wird alles Unplausible verworfen. */
+  static List<Record> parse(String s) {
+    List<Record> out = new ArrayList<>();
+    long now = System.currentTimeMillis();
+    for (String part : (s == null ? "" : s).split(";")) {
+      String[] f = part.split(",");
+      try {
+        long end = Long.parseLong(f[1]), min = Long.parseLong(f[2]);
+        if (!f[0].matches("[a-z0-9]{1,20}") || min < 1 || min > 360 || end > now + 60_000 || end < 1_600_000_000_000L) continue;
+        boolean gym = f[3].equals("gym"), relax = f[3].equals("relax");
+        int type = gym ? ExerciseSessionType.EXERCISE_SESSION_TYPE_STRENGTH_TRAINING
+            : relax ? ExerciseSessionType.EXERCISE_SESSION_TYPE_STRETCHING
+            : ExerciseSessionType.EXERCISE_SESSION_TYPE_CALISTHENICS;
+        // Gleiche clientRecordId = gleicher Eintrag: mehrfaches Senden erzeugt keine Dubletten
+        Metadata m = new Metadata.Builder().setClientRecordId("ponytail-" + f[0])
+            .setRecordingMethod(Metadata.RECORDING_METHOD_ACTIVELY_RECORDED)
+            .setDevice(new Device.Builder().setType(Device.DEVICE_TYPE_PHONE)
+                .setManufacturer(Build.MANUFACTURER).setModel(Build.MODEL).build()).build();
+        out.add(new ExerciseSessionRecord.Builder(m, Instant.ofEpochMilli(end - min * 60_000), Instant.ofEpochMilli(end), type)
+            .setTitle(gym ? "Ponytail Gym" : relax ? "Ponytail Entspannen" : "Ponytail Haltung").build());
+      } catch (RuntimeException e) { Log.w(TAG, "übersprungen: " + part); }
+    }
+    return out;
+  }
+
+  void send(Uri u) {
+    List<Record> all = parse(u.getQueryParameter("s"));
+    if (all.isEmpty()) { show("Es gab keine Einheit zum Übertragen."); return; }
+    insert(all, 0);
+  }
+
+  /** Health Connect nimmt höchstens 1000 Einträge auf einmal. */
+  void insert(List<Record> all, int from) {
+    int to = Math.min(from + 1000, all.size());
+    getSystemService(HealthConnectManager.class).insertRecords(all.subList(from, to), getMainExecutor(),
+        new OutcomeReceiver<InsertRecordsResponse, HealthConnectException>() {
+          @Override public void onResult(InsertRecordsResponse r) {
+            if (to < all.size()) { insert(all, to); return; }
+            Log.i(TAG, "geschrieben: " + all.size());
+            Toast.makeText(MainActivity.this, all.size() == 1 ? "Einheit an Health Connect übertragen"
+                : all.size() + " Einheiten an Health Connect übertragen", Toast.LENGTH_LONG).show();
+            finish();
+          }
+          @Override public void onError(HealthConnectException e) {
+            Log.e(TAG, "Fehler", e);
+            show("Übertragen hat nicht geklappt: " + e.getMessage());
+          }
+        });
+  }
+
+  void show(String problem) {
+    LinearLayout l = new LinearLayout(this);
+    l.setOrientation(LinearLayout.VERTICAL);
+    int p = (int) (24 * getResources().getDisplayMetrics().density);
+    l.setPadding(p, p, p, p);
+    text(l, "Ponytail Health", 28);
+    if (problem != null) text(l, problem, 18);
+    text(l, granted() ? "Zugriff ist erlaubt. Deine Einheiten kommen aus Ponytail und werden in Health Connect eingetragen."
+        : "Damit deine Einheiten in Samsung Health landen, braucht diese App die Erlaubnis, Trainings in Health Connect einzutragen.", 18);
+    if (!granted()) button(l, "Zugriff erlauben", () -> requestPermissions(new String[] {PERM}, 1));
+    button(l, "Health Connect öffnen", () -> startActivity(new Intent(HealthConnectManager.ACTION_HEALTH_HOME_SETTINGS)));
+    text(l, "Damit Samsung Health die Einträge übernimmt: in Health Connect unter App-Berechtigungen „Samsung Health“ das Lesen von Trainings erlauben und Samsung Health danach einmal öffnen.", 16);
+    text(l, "Datenschutz: Übertragen werden nur Beginn, Dauer und Art der Einheit. Die Daten bleiben auf deinem Handy in Health Connect. Diese App liest keine Gesundheitsdaten und hat keinen Internetzugriff.", 14);
+    ScrollView s = new ScrollView(this);
+    s.setFitsSystemWindows(true);
+    s.setBackgroundColor(0xFFFFF6F1);
+    s.addView(l);
+    setContentView(s);
+  }
+
+  void text(LinearLayout l, String t, int sp) {
+    TextView v = new TextView(this);
+    v.setText(t); v.setTextSize(sp); v.setTextColor(0xFF1D1526); v.setPadding(0, 0, 0, sp * 2);
+    l.addView(v);
+  }
+
+  void button(LinearLayout l, String t, Runnable r) {
+    Button v = new Button(this);
+    v.setText(t); v.setAllCaps(false); v.setOnClickListener(x -> r.run());
+    l.addView(v);
+  }
+}

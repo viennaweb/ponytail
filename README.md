@@ -13,17 +13,19 @@ js/app.js               gesamte Logik:
                           Zeile ~134  MUSC/MUS  Muskeln, Körperregionen, Haupt-/Nebenmuskeln je Übung
                           Zeile ~167  bodyMap   Körperkarte (vorne/hinten) zum Antippen und Anzeigen
                           Zeile ~192  backupSave/backupLoad  Daten sichern/wiederherstellen (JSON-Datei)
-                          Zeile ~212  planRelax/plan()  Zusammenstellung einer Einheit (Fokus-Regionen bevorzugt; Entspannen sortiert Stand → Liegen)
-                          Zeile ~445  fkR()     3D-Skelett (Vorwärtskinematik)
-                          Zeile ~517  ANIM      Keyframes je Übung
-                          Zeile ~621  SIDE      Seite je einseitiger Übung; die andere Seite wird gespiegelt
-                          Zeile ~629  figSetup  / frameAt: Zeitachse, IK, Sonderoptionen (tether, kneel, rail, shPivot …)
-                          Zeile ~768  propItems Geräte und Requisiten (Ringe, Bank, Wand, Langhantel …)
-                          Zeile ~827  render3d  SVG-Renderer
-                          Zeile ~928  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
-                          Zeile ~934  count()   Countdown der letzten 5 Sekunden (Sprachausgabe, sonst eingebettete Aufnahmen)
-                          Zeile ~1009  adapt()   Level-Anpassung nach Anstrengung und Schmerz (Antworten in Worten, intern Stufen 1–10)
-                          Zeile ~232  cycle()   4-Wochen-Block (Ankommen, Aufbauen, Fordern, Erholen), wkDose, Wochenziel pro Körperregion
+                          Zeile ~216  planRelax/plan()  Zusammenstellung einer Einheit (Fokus-Regionen bevorzugt; Entspannen sortiert Stand → Liegen)
+                          Zeile ~449  fkR()     3D-Skelett (Vorwärtskinematik)
+                          Zeile ~521  ANIM      Keyframes je Übung
+                          Zeile ~625  SIDE      Seite je einseitiger Übung; die andere Seite wird gespiegelt
+                          Zeile ~633  figSetup  / frameAt: Zeitachse, IK, Sonderoptionen (tether, kneel, rail, shPivot …)
+                          Zeile ~772  propItems Geräte und Requisiten (Ringe, Bank, Wand, Langhantel …)
+                          Zeile ~831  render3d  SVG-Renderer
+                          Zeile ~934  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
+                          Zeile ~940  count()   Countdown der letzten 5 Sekunden (Sprachausgabe, sonst eingebettete Aufnahmen)
+                          Zeile ~1015  adapt()   Level-Anpassung nach Anstrengung und Schmerz (Antworten in Worten, intern Stufen 1–10)
+                          Zeile ~236  cycle()   4-Wochen-Block (Ankommen, Aufbauen, Fordern, Erholen), wkDose, Wochenziel pro Körperregion
+                          Zeile ~204  shSend    Übergabe an Samsung Health über die Zusatz-App
+android/                Zusatz-App „Ponytail Health“: trägt Einheiten in Health Connect ein, Samsung Health liest sie dort
 fonts/                  woff2-Dateien
 icons/                  App-Icons (192, 512, maskable, Apple)
 manifest.webmanifest    Name, Farben, Icons, Startseite
@@ -60,6 +62,14 @@ Alle Pfade sind relativ angegeben, deshalb funktioniert die App auch in einem Un
 ## Nach einer Änderung
 
 In `sw.js` die Konstante `VERSION` hochzählen (z. B. `ponytail-v2`). Sonst liefert der Cache auf installierten Geräten weiter die alten Dateien. Die Seite selbst holt sich die App immer zuerst aus dem Netz. Ein Neustart der App lädt also die neue Version.
+
+## Samsung Health
+
+Eine Web-App darf nicht in Health Connect schreiben. Deshalb ruft Ponytail nach dem Speichern den Link `ponytail://health?s=id,ende,minuten,modus` auf. Den öffnet die Zusatz-App aus `android/` und trägt die Einheit ein.
+
+- **Bauen:** `android/build.sh` (nur Android SDK, kein Gradle). GitHub Actions baut und testet bei jeder Änderung in `android/`.
+- **Ausliefern:** APK signieren und als `android/ponytail-health.apk` einchecken. Immer denselben Schlüssel verwenden, sonst lässt sich das Update nicht installieren. Der Schlüssel gehört nicht ins Repo. Vorher `versionCode` im Manifest erhöhen.
+- **Voraussetzung:** Android 14, weil Health Connect erst ab da Teil von Android ist.
 
 ## Daten
 
