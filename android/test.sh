@@ -16,6 +16,9 @@ tap() { for _ in 1 2 3 4 5 6 7 8; do
     adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; B=$(adb shell cat /sdcard/u.xml | grep -oP "text=\"$1\"[^>]*bounds=\"\K[^\"]+" | head -1 || true)
     [ -n "$B" ] && { read -r x1 y1 x2 y2 <<<"$(tr -c '0-9\n' ' ' <<<"$B" | xargs)"; adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); sleep 3; return; }; sleep 2
   done; shot "fehlt"; fail "Knopf fehlt: $1"; }
+# Kurz nach dem ersten Start beendet Android die Health-Connect-Oberfläche einmal selbst
+# (ActivityManager: "Killing … change com.google.android.healthconnect.controller") und damit auch den Dialog.
+sleep 60
 adb shell settings put global hide_error_dialogs 1  # der Startbildschirm des Emulators hängt manchmal
 adb shell am force-stop com.google.android.apps.nexuslauncher
 NOW=$(($(date +%s) * 1000)); D=86400000

@@ -45,7 +45,6 @@ public class MainActivity extends Activity {
   }
 
   @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
-    Log.i(TAG, "Erlaubnis: " + java.util.Arrays.toString(p) + java.util.Arrays.toString(r));
     Uri u = getIntent().getData();
     if (granted() && u != null) send(u);
     else show(granted() ? null : "Der Zugriff wurde nicht erlaubt. Ohne ihn kann nichts übertragen werden.");
