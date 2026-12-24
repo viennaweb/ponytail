@@ -3,6 +3,7 @@
   <!-- Durchsichtig, damit beim Übertragen aus Ponytail nur der kurze Hinweis erscheint -->
   <style name="App" parent="android:Theme.DeviceDefault.Light.NoActionBar">
     <item name="android:windowIsTranslucent">true</item>
+    <item name="android:windowLightStatusBar">true</item>
     <item name="android:windowBackground">@android:color/transparent</item>
   </style>
 </resources>

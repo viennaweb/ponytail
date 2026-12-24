@@ -34,7 +34,6 @@ public class MainActivity extends Activity {
   static final String PERM = "android.permission.health.WRITE_EXERCISE", TAG = "PonytailHealth";
 
   @Override protected void onCreate(Bundle b) { super.onCreate(b); if (b == null) handle(); else show(null); }
-  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handle(); }
 
   boolean granted() { return checkSelfPermission(PERM) == PackageManager.PERMISSION_GRANTED; }
 
@@ -92,7 +91,7 @@ public class MainActivity extends Activity {
             Log.i(TAG, "geschrieben: " + all.size());
             Toast.makeText(MainActivity.this, all.size() == 1 ? "Einheit an Health Connect übertragen"
                 : all.size() + " Einheiten an Health Connect übertragen", Toast.LENGTH_LONG).show();
-            finish();
+            finishAndRemoveTask(); // zurück zu Ponytail, auch wenn diese App schon offen war
           }
           @Override public void onError(HealthConnectException e) {
             Log.e(TAG, "Fehler", e);
