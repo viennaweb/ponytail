@@ -413,11 +413,12 @@ function renderProgress(){
 
 // ---------- 3D-Skelett (SVG, ohne WebGL) ----------
 // Pose: bp Vorneigung des Beckens, ry Drehung um Längsachse, rl Seitkippung, px/pz Verschiebung
+// sh/pr Schulterblatt heben/vorschieben (cm), bl = [Bauch vor, Rippen zur Seite] beim Einatmen (cm), ar = Fußgewölbe hebt sich (cm)
 // sf/ss/st Wirbelsäule Beugung/Seitneigung/Rotation, nf/ns/nt Hals, hf Kopf
 // aR/aL/lR/lL = [Flexion, Abduktion] proximal + [Flexion, Abduktion] distal (0 = Richtung Füße, 90 = nach vorn, 180 = Richtung Kopf)
 const RD=Math.PI/180;
 const LEN={sp:17.5,nk:7,hr:10,ua:27,fa:25,th:40,sh:38,ft:11,hd:7,hip:7.5,shw:12};
-const P0={py:-1,wy:0,bp:0,ry:0,rl:0,px:0,pz:0,sf:0,ss:0,st:0,nf:0,ns:0,nt:0,hf:0,aR:[0,8,0,8],aL:[0,8,0,8],lR:[0,4,0,4],lL:[0,4,0,4],pfR:0,pfL:0,to:0,sh:0,pr:0};
+const P0={py:-1,wy:0,bp:0,ry:0,rl:0,px:0,pz:0,sf:0,ss:0,st:0,nf:0,ns:0,nt:0,hf:0,aR:[0,8,0,8],aL:[0,8,0,8],lR:[0,4,0,4],lL:[0,4,0,4],pfR:0,pfL:0,to:0,sh:0,pr:0,bl:[0,0],ar:0,fh:0};
 const v3={ad:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sb:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],ml:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],dt:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],ln:a=>Math.hypot(a[0],a[1],a[2]),nm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},cr:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]};
 const {ad,sb,ml,dt,nm}=v3;
 const ap=(M,v)=>[M[0][0]*v[0]+M[1][0]*v[1]+M[2][0]*v[2],M[0][1]*v[0]+M[1][1]*v[1]+M[2][1]*v[2],M[0][2]*v[0]+M[1][2]*v[1]+M[2][2]*v[2]];
@@ -428,14 +429,14 @@ const rZ=a=>{a*=RD;const c=Math.cos(a),s=Math.sin(a);return[[c,s,0],[-s,c,0],[0,
 const ldir=(M,ph,al,sg)=>ap(M,[Math.sin(ph*RD)*Math.cos(al*RD),-Math.cos(ph*RD)*Math.cos(al*RD),sg*Math.sin(al*RD)]);
 // Anatomische Grenzen (Grad). Proximale Gelenke als [Flexion, Abduktion]; Ellbogen/Knie als Scharnier in hinge()
 const LIM={sf:[-30,45],ss:[-35,35],st:[-70,70],nf:[-50,60],ns:[-40,40],nt:[-75,75],hf:[-25,25],pfR:[-20,90],pfL:[-20,90]};
-const LIMJ={a:[[-60,190],[-40,150]],l:[[-35,150],[-35,60]]};
+const LIMJ={a:[[-60,190],[-40,150]],l:[[-35,150],[-35,65]]};
 const clampN=(v,[a,b])=>Math.max(a,Math.min(b,v));
 function clampQ(q){for(const k in LIM)q[k]=clampN(q[k],LIM[k]);
   for(const k of['aR','aL','lR','lL']){const L=LIMJ[k[0]];q[k]=[clampN(q[k][0],L[0]),clampN(q[k][1],L[1]),q[k][2],q[k][3]]}return q}
 // Scharniergelenk: beugt nur in eine Richtung (Ellbogen nach vorn sg=+1, Knie nach hinten sg=-1), maximal maxDeg, keine Überstreckung
 function hinge(L,lat,sg,maxDeg){
   const u=nm(sb(L[1],L[0])),l2=v3.ln(sb(L[2],L[1]));let v=nm(sb(L[2],L[1]));
-  const an=v3.cr(lat,u);if(v3.ln(an)<.3)return L;const ant=nm(an);
+  const an=v3.cr(lat,u);if(v3.ln(an)<(sg<0?.6:.3))return L;const ant=nm(an);
   if(dt(v,ant)*sg<0)v=nm(sb(v,ml(ant,dt(v,ant))));
   const ang=Math.acos(Math.max(-1,Math.min(1,dt(u,v)))),mx=maxDeg*RD;
   if(ang>mx){const w=nm(sb(v,ml(u,dt(v,u))));v=nm(ad(ml(u,Math.cos(mx)),ml(w,Math.sin(mx))))}
@@ -460,16 +461,20 @@ function fkR(q){
   const shR=ad(shc,scap(q.aR,1)),shL=ad(shc,scap(q.aL,-1));
   const hR=ad(O,ml(R[2],LEN.hip)),hL=ad(O,ml(R[2],-LEN.hip));
   const limb=(o,M,a,sg,l1,l2)=>{const j=ad(o,ml(ldir(M,a[0],a[1],sg),l1));return[o,j,ad(j,ml(ldir(M,a[2],a[3],sg),l2))]};
-  return{R,C,H,pf:[q.pfR,q.pfL],to:q.to,O,sp,top,nt,head,shR,shL,hR,hL,
-    aR:hinge(limb(shR,C,q.aR,1,LEN.ua,LEN.fa),C[2],1,150),aL:hinge(limb(shL,C,q.aL,-1,LEN.ua,LEN.fa),C[2],1,150),
+  // fh: Ellbogen ohne Scharniergrenze (Hände kreisen um den Kopf, Oberarm dreht mit)
+  const hg=L=>q.fh?L:hinge(L,C[2],1,150);
+  return{R,C,H,pf:[q.pfR,q.pfL],to:q.to,bl:q.bl,ar:q.ar,O,sp,top,nt,head,shR,shL,hR,hL,
+    aR:hg(limb(shR,C,q.aR,1,LEN.ua,LEN.fa)),aL:hg(limb(shL,C,q.aL,-1,LEN.ua,LEN.fa)),
     lR:hinge(limb(hR,R,q.lR,1,LEN.th,LEN.sh),R[2],-1,155),lL:hinge(limb(hL,R,q.lL,-1,LEN.th,LEN.sh),R[2],-1,155)};
 }
 function ends(f){
   // Fuß: bei senkrechtem Unterschenkel flach am Boden (Blickrichtung Becken), sonst rechtwinklig zum Unterschenkel; pf = Fußstreckung
   // to = Fußöffnung (Grad nach außen), damit Knie über den Zehen geführt werden können
   const foot=(L,pf,sg)=>{const d=nm(sb(L[2],L[1]));let fd;const t=(f.to||0)*RD,F=t?nm(ad(ml(f.R[0],Math.cos(t)),ml(f.R[2],sg*Math.sin(t)))):f.R[0];
-    if(d[1]<-.7){fd=[F[0],0,F[2]];if(v3.ln(fd)<.2)fd=[f.R[1][0],0,f.R[1][2]]}
-    else{fd=sb(F,ml(d,dt(F,d)));if(v3.ln(fd)<.2)fd=f.R[1]}
+    // Blickrichtung am Boden: im Liegen zeigen die Zehen vom Becken weg, in Vorlage nach vorn; weicher Übergang, damit der Fuß nicht umspringt
+    const c=f.R[0],e=f.R[1];let g=[c[0]-4*c[1]*e[0],0,c[2]-4*c[1]*e[2]];if(v3.ln(g)<.05)g=[1,0,0];if(t)g=ad(ml(nm(g),Math.cos(t)),ml(f.R[2],sg*Math.sin(t)));
+    let h=sb(F,ml(d,dt(F,d)));if(v3.ln(h)<.2)h=f.R[1];if(d[1]<-.35&&dt(nm(h),nm(g))<-.3)h=ml(h,-1);
+    const w=sm(Math.max(0,Math.min(1,(-d[1]-.55)/.3)));fd=ad(ml(nm(g),w),ml(nm(h),1-w));if(v3.ln(fd)<.05)fd=g;
     fd=nm(fd);const a=(pf||0)*RD;fd=nm(ad(ml(fd,Math.cos(a)),ml(d,Math.sin(a))));
     return ad(L[2],ml(fd,LEN.ft))};
   const hand=L=>ad(L[2],ml(nm(sb(L[2],L[1])),LEN.hd));
@@ -479,7 +484,7 @@ function ends(f){
   return f;
 }
 const ptsR=f=>[...f.sp,f.nt,ad(f.head,[0,-LEN.hr,0]),ad(f.head,[0,LEN.hr,0]),...f.aR,...f.aL,...f.lR,...f.lL,f.fR,f.fL,f.hnR,f.hnL,f.shR,f.shL];
-function mapF(f,fn){const o={R:f.R,C:f.C,H:f.H,pf:f.pf,to:f.to};for(const k in f){if(k in o)continue;const v=f[k];o[k]=Array.isArray(v[0])?v.map(fn):fn(v)}return o}
+function mapF(f,fn){const o={R:f.R,C:f.C,H:f.H,pf:f.pf,to:f.to,bl:f.bl,ar:f.ar};for(const k in f){if(k in o)continue;const v=f[k];o[k]=Array.isArray(v[0])?v.map(fn):fn(v)}return o}
 // Körperteile mit Radius: [a, b, r]
 function partsR(f){const o=[];for(let i=1;i<4;i++)o.push([f.sp[i],f.sp[i+1],9]);o.push([f.sp[0],f.sp[1],9],[f.hR,f.hL,6.5],[f.head,f.head,LEN.hr],[f.shR,f.shL,5]);
   for(const s of['R','L']){const a=f['a'+s],l=f['l'+s];o.push([a[0],a[1],4.6,0,1],[a[1],a[2],4,0,1],[a[2],f['hn'+s],3.2,1,1],[l[0],l[1],6.4],[l[1],l[2],5.2],[l[2],f['f'+s],3.6,0,0,1])}return o}
@@ -488,11 +493,11 @@ function snap(f){const mn=Math.min(...partsR(f).filter(p=>!p[3]).map(([a,b,r])=>
 // Hand- und Fußspitzen dürfen nicht durch den Boden: am Boden abknicken
 function floorClamp(f){if(f.tail)f.tail=f.tail.map(p=>[p[0],Math.max(p[1],1.2),p[2]]);for(const[k,j,r,l]of[['fR','lR',3.6,LEN.ft],['fL','lL',3.6,LEN.ft],['hnR','aR',3.2,LEN.hd],['hnL','aL',3.2,LEN.hd]]){const b=f[j][2];if(f[k][1]>=r)continue;let d=sb(f[k],b);d[1]=Math.max(d[1],r-b[1]);d=nm(d);f[k]=ad(b,ml(d,l));if(f[k][1]<r){const h=[d[0],0,d[2]];f[k]=ad(b,ml(nm(v3.ln(h)<.1?[1,0,0]:h),l));f[k][1]=Math.max(f[k][1],r)}}return f}
 function ik(L,t,l1,l2,hint){
-  const a=L[0],d0=sb(t,a);let d=v3.ln(d0);const n=nm(d0);d=Math.max(Math.abs(l1-l2)+.5,Math.min(l1+l2-.3,d));
+  const a=L[0],d0=sb(t,a);let d=v3.ln(d0);const n=nm(d0);d=Math.max(Math.abs(l1-l2)+.5,Math.min(l1+l2-.02,d));
   const x=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-x*x));
   // Pol: gebeugtes FK-Gelenk; ist das Glied fast gestreckt, anatomische Richtung (Knie nach vorn, Ellbogen nach hinten), sonst knickt es zufällig falsch ein
   const bent=1-dt(nm(sb(L[1],L[0])),nm(sb(L[2],L[1])));
-  let pv=sb(L[1],a);pv=sb(pv,ml(n,dt(pv,n)));if((bent<.02||v3.ln(pv)<2)&&hint){const h=ml(v3.cr(hint[0],n),hint[1]);pv=sb(h,ml(n,dt(h,n)))}if(v3.ln(pv)<1e-3)pv=v3.cr(n,[0,0,1]);pv=nm(pv);
+  let pv=sb(L[1],a);pv=sb(pv,ml(n,dt(pv,n)));if(hint){const w=Math.max(0,Math.min(1,(v3.ln(pv)-1.5)/4))*Math.max(0,Math.min(1,(bent-.01)/.04));if(w<1){const h=ml(v3.cr(hint[0],n),hint[1]);pv=ad(ml(pv,w),ml(nm(sb(h,ml(n,dt(h,n)))),3*(1-w)))}}if(v3.ln(pv)<1e-3)pv=v3.cr(n,[0,0,1]);pv=nm(pv);
   return[a,ad(ad(a,ml(n,x)),ml(pv,h)),ad(a,ml(n,d))];
 }
 const EFF={hR:['aR',LEN.ua,LEN.fa],hL:['aL',LEN.ua,LEN.fa],fR:['lR',LEN.th,LEN.sh],fL:['lL',LEN.th,LEN.sh]};
@@ -501,11 +506,12 @@ function solve(q,pins,tg,pivot){
   if(q.py<0){
     // Höhe aus den Stützpunkten (fixierte Hände/Füße) statt nur aus dem tiefsten Punkt: Figur sitzt auf ihren Kontakten, schwebt nicht
     if(pins&&pins.length){const M={hR:f.aR[2],hL:f.aL[2],fR:f.lR[2],fL:f.lL[2]};let dy=0;let dv=[0,0,0];const hp=(pivot==='feet'||pivot==='feet3')&&pins.some(p=>p[0]==='f')?pins.filter(p=>p[0]==='f'):pins;for(const e of hp)dv=ad(dv,sb(tg[e],M[e]));dv=ml(dv,1/hp.length);if(!pivot||pivot==='feet'){dv[0]=0;dv[2]=0}f=mapF(f,p=>ad(p,dv));
-      const mn=Math.min(...partsR(f).filter(p=>!p[3]).map(([a,b,r])=>Math.min(a[1],b[1])-r));if(mn<0)f=mapF(f,p=>[p[0],p[1]-mn,p[2]])}
+      const mn=Math.min(...partsR(f).filter(p=>!p[3]&&!(p[4]&&pivot==='feet3')).map(([a,b,r])=>Math.min(a[1],b[1])-r));if(mn<0)f=mapF(f,p=>[p[0],p[1]-mn,p[2]])}
     else f=snap(f)}
-  if(pins&&pins.length){for(const e of pins){const[k,l1,l2]=EFF[e];
-    // gestreckte Beine, die schon am Ziel stehen, nicht durch die IK einknicken
-    if(pivot==='feet3'&&e[0]==='f'&&tg[e]&&v3.ln(sb(f[k][2],tg[e]))<.05)continue;if(tg[e])f[k]=k[0]==='l'?hinge(ik(f[k],tg[e],l1,l2,[f.R[2],1]),f.R[2],-1,155):hinge(ik(f[k],tg[e],l1,l2,[f.C[2],-1]),f.C[2],1,150)}f=ends(f);
+  if(pins&&pins.length){for(const e of pins){const[k,l1,l2]=EFF[e];if(tg[e])f[k]=k[0]==='l'?hinge(ik(f[k],tg[e],l1,l2,[f.R[2],1]),f.R[2],-1,155):hinge(ik(f[k],tg[e],l1,l2,[f.C[2],-1]),f.C[2],1,150)}f=ends(f);
+    // freie Arme gleiten auf dem Boden, statt den Körper anzuheben
+    if(pivot==='feet3')for(const[k,e]of[['aR','hR'],['aL','hL']]){const L=f[k];if(pins.includes(e)||L[2][1]>=4&&L[1][1]>=4.6)continue;f[k]=ik([L[0],[L[1][0],L[1][1]+3*Math.max(0,4.6-L[1][1]),L[1][2]],L[2]],[L[2][0],Math.max(4,L[2][1]),L[2][2]],LEN.ua,LEN.fa)}
+    f=ends(f);
     // Sicherung: nach der IK darf kein Körperteil im Boden stecken
     const mn=Math.min(...partsR(f).filter(p=>!p[3]&&!p[4]&&!(p[5]&&q.py>0)).map(([a,b,r])=>Math.min(a[1],b[1])-r));if(mn<0)f=mapF(f,p=>[p[0],p[1]-mn,p[2]])}
   return floorClamp(f);
@@ -518,53 +524,53 @@ const SUPK={bp:-90,lR:[55,6,-55,6],lL:[55,6,-55,6],aR:[4,14,4,14],aL:[4,14,4,14]
 const PR={bp:90,pfR:70,pfL:70,lR:[0,4,0,4],lL:[0,4,0,4],aR:[0,10,0,10],aL:[0,10,0,10]};
 const SEATED={lR:[90,8,0,8],lL:[90,8,0,8],pin:'fR fL'};
 const ANIM={
-katzekuh:{k:[{...QD},{...QD,bp:68,sf:30,nf:40},{...QD},{...QD,bp:94,sf:-28,nf:-30,hf:-12}],d:1.6,loop:1},
-kinn:{k:[{},{nf:-16,hf:16}],d:1.2},
+katzekuh:{k:[{...QD},{pfR:80,pfL:80,bp:48,aR:[48,6,48,6],aL:[48,6,48,6],lR:[48,6,-42,6],lL:[48,6,-42,6],pin:ALL,sf:45,nf:40,pr:4},{...QD},{pfR:80,pfL:80,bp:100,aR:[100,6,100,6],aL:[100,6,100,6],lR:[100,6,10,6],lL:[100,6,10,6],pin:ALL,sf:-30,nf:-30,hf:-12,pr:-3}],d:1.6,loop:1,pivot:'feet3'},
+kinn:{k:[{nf:14,hf:-14},{nf:-18,hf:18}],d:1.2,foc:['nt',52]},
 nackenseit:{k:[{},{ns:34,nt:4},{},{ns:-34,nt:-4}],d:2,loop:1},
 kopfhalb:{k:[{nf:22,ns:30,nt:12},{nf:34,ns:0,nt:0},{nf:22,ns:-30,nt:-12}],d:2.2,slerp:1},
-schulterkreis:{k:[{},{sh:4.5},{sh:2,aR:[-22,10,-22,10],aL:[-22,10,-22,10]},{sh:-1,aR:[-6,8,-6,8],aL:[-6,8,-6,8]}],d:1.2,loop:1,cyc:1},
+schulterkreis:{k:[{pr:5,sf:4},{sh:5},{pr:-5,sh:1,sf:-3},{sh:-2}],d:1.2,loop:1,cyc:1,foc:['sp3',62]},
 armpendel:{k:[{bp:55,lR:[50,6,62,6],lL:[50,6,62,6],aL:[66,10,66,10],aR:[46,14,46,14],pin:'hL fR fL'},{bp:55,lR:[50,6,62,6],lL:[50,6,62,6],aL:[66,10,66,10],aR:[55,26,55,26],pin:'hL fR fL'},{bp:55,lR:[50,6,62,6],lL:[50,6,62,6],aL:[66,10,66,10],aR:[64,14,64,14],pin:'hL fR fL'},{bp:55,lR:[50,6,62,6],lL:[50,6,62,6],aL:[66,10,66,10],aR:[55,2,55,2],pin:'hL fR fL'}],d:.8,loop:1,cyc:1,slerp:1,p:'box',box:[['hL',40,32]]},
-nadeloehr:{k:[{...QD},{...QD,st:-38,nt:-25,ss:4,aR:[100,-62,100,-62],pin:'hL fR fL'}],d:2,p:'mat',slerp:1},
+nadeloehr:{k:[{...QD},{pfR:80,pfL:80,bp:106,aR:[38,23,161,-34],aL:[62,7,151,-31],lR:[106,6,16,6],lL:[106,6,16,6],pin:'hL fR fL',sf:-6,st:26,nt:2,ns:-10,nf:6},{pfR:80,pfL:80,bp:124,aR:[102,-15,96,-23],aL:[59,-23,174,-21],lR:[124,6,34,6],lL:[124,6,34,6],pin:'hL fR fL',sf:-14,st:66,nt:5,ns:-34,nf:20}],d:2,p:'mat',slerp:1,pivot:'feet3',tempo:[1.1,1.8,1.2,.4]},
 sitzdrehung:{k:[{...SEATED,aR:[38,34,140,-50],aL:[38,34,140,-50]},{...SEATED,st:42,nt:22,aR:[38,34,140,-50],aL:[38,34,140,-50]},{...SEATED,aR:[38,34,140,-50],aL:[38,34,140,-50]},{...SEATED,st:-42,nt:-22,aR:[38,34,140,-50],aL:[38,34,140,-50]}],d:2,loop:1,p:'stool'},
-halbmond:{k:[{lR:[0,10,0,10],lL:[0,10,0,10],pin:'fR fL'},{lR:[0,10,0,10],lL:[0,10,0,10],ss:-26,ns:-8,aR:[0,14,0,14],aL:[168,30,168,30],pin:'fR fL'},{lR:[0,10,0,10],lL:[0,10,0,10],pin:'fR fL'},{lR:[0,10,0,10],lL:[0,10,0,10],ss:26,ns:8,aL:[0,14,0,14],aR:[168,30,168,30],pin:'fR fL'}],d:2.2,loop:1,slerp:1},
-drehsitz:{k:[{...SUPK,aR:[0,80,0,80],aL:[0,80,0,80],pin:'fR fL'},{...SUPK,aR:[0,80,0,80],aL:[0,80,0,80],ry:-50,st:46,nt:-20,pin:''},{...SUPK,aR:[0,80,0,80],aL:[0,80,0,80],pin:'fR fL'},{...SUPK,aR:[0,80,0,80],aL:[0,80,0,80],ry:50,st:-46,nt:20,pin:''}],d:2.4,loop:1,p:'mat'},
-hueftkreise:{k:[{px:3,bp:-4,lR:[16,10,4,10],lL:[16,10,4,10],aR:[10,42,90,-60],aL:[10,42,90,-60],pin:'fR fL'},{pz:3,rl:3,lR:[16,10,4,10],lL:[16,10,4,10],aR:[10,42,90,-60],aL:[10,42,90,-60],pin:'fR fL'},{px:-3,bp:4,lR:[16,10,4,10],lL:[16,10,4,10],aR:[10,42,90,-60],aL:[10,42,90,-60],pin:'fR fL'},{pz:-3,rl:-3,lR:[16,10,4,10],lL:[16,10,4,10],aR:[10,42,90,-60],aL:[10,42,90,-60],pin:'fR fL'}],d:1,loop:1,cyc:1,pivot:'feet3'},
-kniebrust:{k:[{bp:-90,lR:[120,8,10,8],lL:[120,8,10,8],aR:[40,20,30,-15],aL:[40,20,30,-15]},{bp:-96,lR:[132,8,22,8],lL:[132,8,22,8],aR:[43,29,24,-24],aL:[43,29,24,-24]}],d:2,p:'mat',headRest:1},
-huefte9090:{k:[{py:9,bp:-24,lR:[110,30,40,30],lL:[110,30,40,30],aR:[-40,20,-40,20],aL:[-40,20,-40,20],pin:'hR hL fR fL'},{py:9,bp:-24,lR:[100,60,10,60],lL:[110,-20,40,-20],aR:[-40,20,-40,20],aL:[-40,20,-40,20],pin:'hR hL fR fL'},{py:9,bp:-24,lR:[110,30,40,30],lL:[110,30,40,30],aR:[-40,20,-40,20],aL:[-40,20,-40,20],pin:'hR hL fR fL'},{py:9,bp:-24,lR:[110,-20,40,-20],lL:[100,60,10,60],aR:[-40,20,-40,20],aL:[-40,20,-40,20],pin:'hR hL fR fL'}],d:2.2,loop:1,p:'mat',tgt:{fR:[38,6,40],fL:[38,6,-40],hR:[-26,3.4,20],hL:[-26,3.4,-20]}},
-schmetterling:{k:[{py:9,bp:18,lR:[102,58,154,-68],lL:[102,58,154,-68],aR:[20,2,59,-7],aL:[20,2,59,-7],pin:ALL},{py:9,bp:22,lR:[109,58,99,-76],lL:[109,58,99,-76],aR:[20,13,62,-19],aL:[20,13,62,-19],pin:ALL}],d:1.8,p:'mat',tgt:{fR:[30,6,4.5],fL:[30,6,-4.5],hR:[34,12,10],hL:[34,12,-10]}},
-wadenwand:{k:[{py:74,bp:16,lR:[36,-21,77,21],lL:[-12,16,-158,-169],aR:[96,-37,49,54],aL:[96,-37,49,54],pfL:-10,pin:ALL},{py:74,px:6,bp:18,lR:[34,-24,47,29],lL:[-13,2,-14,1],aR:[64,64,119,-47],aL:[64,64,119,-47],pfL:-10,pin:ALL}],d:2,p:'wallf',tgt:{fR:[25,5.3,10],fL:[-35,5.3,-10],hR:[48,118,18],hL:[48,118,-18]}},
+halbmond:{k:[{lR:[0,10,0,10],lL:[0,10,0,10],pin:'fR fL'},{lR:[0,10,0,10],lL:[0,10,0,10],pin:'fR fL',ss:28,ns:8,aR:[0,14,0,14],aL:[174,2,174,-18]},{lR:[0,10,0,10],lL:[0,10,0,10],pin:'fR fL'},{lR:[0,10,0,10],lL:[0,10,0,10],pin:'fR fL',ss:-28,ns:-8,aL:[0,14,0,14],aR:[174,2,174,-18]}],d:2.2,loop:1,slerp:1},
+drehsitz:{k:[{bp:-90,lR:[55,1,-55,1],lL:[55,1,-55,1],aR:[0,80,0,80],aL:[0,80,0,80],pin:''},{bp:-90,aR:[0,80,0,80],aL:[0,80,0,80],ry:-72,st:70,nt:-25,lR:[62,17,-38,-11],lL:[62,-17,-38,11],pin:''},{bp:-90,lR:[55,1,-55,1],lL:[55,1,-55,1],aR:[0,80,0,80],aL:[0,80,0,80],pin:''},{bp:-90,aR:[0,80,0,80],aL:[0,80,0,80],ry:72,st:-70,nt:25,lR:[62,-17,-38,11],lL:[62,17,-38,-11],pin:''}],d:2.4,loop:1,p:'mat'},
+hueftkreise:{k:[{lR:[26,10,-18,10],lL:[26,10,-18,10],aR:[-15,35,21,-19],aL:[-15,35,21,-19],pin:'fR fL',px:8,bp:-6},{lR:[26,10,-18,10],lL:[26,10,-18,10],aR:[-15,35,21,-19],aL:[-15,35,21,-19],pin:'fR fL',pz:8,rl:-6},{lR:[26,10,-18,10],lL:[26,10,-18,10],aR:[-15,35,21,-19],aL:[-15,35,21,-19],pin:'fR fL',px:-8,bp:6},{lR:[26,10,-18,10],lL:[26,10,-18,10],aR:[-15,35,21,-19],aL:[-15,35,21,-19],pin:'fR fL',pz:-8,rl:6}],d:1,loop:1,cyc:1},
+kniebrust:{k:[{bp:-90,lR:[126,8,-6,8],lL:[126,8,-6,8],aR:[39,5,40,0],aL:[39,5,40,0]},{bp:-96,lR:[140,8,6,8],lL:[140,8,6,8],aR:[34,27,48,-23],aL:[34,27,48,-23]}],d:2,p:'mat',headRest:1},
+huefte9090:{k:[{py:9,bp:-24,aR:[-40,20,-40,20],aL:[-40,20,-40,20],lR:[110,17,15,7],lL:[110,17,15,7],pin:ALL},{py:9,bp:-24,aR:[-40,20,-40,20],aL:[-40,20,-40,20],lR:[58,63,64,-29],lL:[62,-28,62,65],pin:ALL},{py:9,bp:-24,aR:[-40,20,-40,20],aL:[-40,20,-40,20],lR:[110,17,15,7],lL:[110,17,15,7],pin:ALL},{py:9,bp:-24,aR:[-40,20,-40,20],aL:[-40,20,-40,20],lR:[62,-28,62,65],lL:[58,63,64,-29],pin:ALL}],d:2.2,loop:1,p:'mat',tgt:{fR:[52,5.5,24],fL:[52,5.5,-24],hR:[-26,3.4,20],hL:[-26,3.4,-20]}},
+schmetterling:{k:[{py:9,bp:16,lR:[102,58,154,-68],lL:[102,58,154,-68],aR:[20,2,59,-7],aL:[20,2,59,-7],pin:ALL},{py:9,bp:34,sf:6,lR:[121,58,111,-76],lL:[121,58,111,-76],aR:[30,24,75,-30],aL:[30,24,75,-30],pin:ALL}],d:1.8,p:'mat',tgt:{fR:[30,6,4.5],fL:[30,6,-4.5],hR:[34,12,10],hL:[34,12,-10]}},
+wadenwand:{k:[{py:75.2,bp:10,aR:[70,18,120,-15],aL:[70,18,120,-15],lR:[47,0,11,0],lL:[-8,0,-23,0],pfR:8,pfL:8,pin:ALL},{py:71.2,px:8,bp:15,aR:[62,28,152,-25],aL:[62,28,152,-25],lR:[58,0,-1,0],lL:[-11,0,-23,0],pfR:8,pfL:8,pin:ALL}],d:2,p:'wallf',tgt:{fR:[25,5.3,8],fL:[-33,5.3,-8],hR:[56,121,14],hL:[56,121,-14]},palm:1},
 gelenkkreisen:{k:[{...SEATED,lR:[90,8,50,8],pfR:30,to:0,aR:[60,14,80,14],aL:[60,14,80,14],pin:'fL'},{...SEATED,lR:[90,8,50,8],pfR:0,to:22,aR:[60,14,92,24],aL:[60,14,92,24],pin:'fL'},{...SEATED,lR:[90,8,50,8],pfR:-15,to:0,aR:[60,14,104,14],aL:[60,14,104,14],pin:'fL'},{...SEATED,lR:[90,8,50,8],pfR:0,to:-18,aR:[60,14,92,4],aL:[60,14,92,4],pin:'fL'}],d:.9,loop:1,cyc:1,p:'stool'},
-bauchatmung:{k:[{...SUPK,aR:[18,28,100,-50],aL:[18,28,100,-50],pin:'fR fL'},{...SUPK,sf:-3,aR:[18,28,100,-50],aL:[18,28,100,-50],pin:'fR fL'}],d:3,p:'mat',tempo:[4,.3,6,.4]},
+bauchatmung:{k:[{bp:-90,lR:[55,6,-55,6],lL:[55,6,-55,6],aR:[0,44,49,-52],aL:[0,44,49,-52],pin:'fR fL'},{bp:-90,lR:[55,6,-55,6],lL:[55,6,-55,6],aR:[7,43,52,-51],aL:[7,43,52,-51],pin:'fR fL',bl:[4,0]}],d:3,p:'mat',tempo:[4,.3,6,.4]},
 // Start: Arme gestreckt auf Schulterhöhe, Schulterblätter vorgeschoben (pr) -> neutral -> Brust zur Wand, Oberarme etwa 45° vom Rumpf
 wandliegestuetz:{k:[{bp:6,pr:4,aR:[86,3,90,3],aL:[86,3,90,3],lR:[0,3,0,3],lL:[0,3,0,3],pfR:8,pfL:8,pin:ALL},{bp:7.4,aR:[76,8,98,-2],aL:[76,8,98,-2],lR:[0,3,0,3],lL:[0,3,0,3],pfR:8,pfL:8,pin:ALL},{bp:22.5,pr:-3,aR:[10,28,150,-34],aL:[10,28,150,-34],lR:[0,3,0,3],lL:[0,3,0,3],pfR:8,pfL:8,pin:ALL}],d:1.5,tempo:[.8,.6,1.4,.4],inv:1,p:'wallf',pivot:'feet3',palm:1},
-iyt:{k:[{bp:60,lR:[75,6,40,6],lL:[75,6,40,6],aR:[60,8,60,8],aL:[60,8,60,8],pin:'fR fL'},{bp:60,lR:[75,6,40,6],lL:[75,6,40,6],aR:[175,10,175,10],aL:[175,10,175,10],pin:'fR fL'},{bp:60,lR:[75,6,40,6],lL:[75,6,40,6],aR:[60,8,60,8],aL:[60,8,60,8],pin:'fR fL'},{bp:60,lR:[75,6,40,6],lL:[75,6,40,6],aR:[160,40,160,40],aL:[160,40,160,40],pin:'fR fL'},{bp:60,lR:[75,6,40,6],lL:[75,6,40,6],aR:[60,8,60,8],aL:[60,8,60,8],pin:'fR fL'},{bp:60,lR:[75,6,40,6],lL:[75,6,40,6],aR:[90,85,90,85],aL:[90,85,90,85],pin:'fR fL'}],d:1.4,loop:1,slerp:1},
-kobra:{k:[{...PR,aR:[9,30,177,-7],aL:[9,30,177,-7],nf:-4,pin:'hR hL'},{...PR,sf:-30,nf:-14,aR:[9,30,177,-7],aL:[9,30,177,-7],pin:'hR hL'}],d:1.8,p:'mat'},
+iyt:{k:[{bp:60,lR:[75,6,40,6],lL:[75,6,40,6],pin:'fR fL',aR:[60,8,60,8],aL:[60,8,60,8]},{bp:60,lR:[75,6,40,6],lL:[75,6,40,6],pin:'fR fL',aR:[180,0,180,0],aL:[180,0,180,0]},{bp:60,lR:[75,6,40,6],lL:[75,6,40,6],pin:'fR fL',aR:[60,8,60,8],aL:[60,8,60,8]},{bp:60,lR:[75,6,40,6],lL:[75,6,40,6],pin:'fR fL',aR:[174,34,174,34],aL:[174,34,174,34]},{bp:60,lR:[75,6,40,6],lL:[75,6,40,6],pin:'fR fL',aR:[60,8,60,8],aL:[60,8,60,8]},{bp:60,lR:[75,6,40,6],lL:[75,6,40,6],pin:'fR fL',aR:[90,88,90,88],aL:[90,88,90,88]}],d:1.4,loop:1,slerp:1},
+kobra:{k:[{pfR:70,pfL:70,lR:[0,4,0,4],lL:[0,4,0,4],py:9,bp:90,nf:-4,aR:[-35,2,101,19],aL:[-35,2,101,19],pin:'hR hL'},{pfR:70,pfL:70,lR:[0,4,0,4],lL:[0,4,0,4],py:9,bp:90,sf:-30,nf:-14,aR:[-26,13,91,6],aL:[-26,13,91,6],pin:'hR hL'}],d:1.8,p:'mat',tgt:{hR:[34,3.6,20],hL:[34,3.6,-20]}},
 welpe:{k:[{...QD},{...QD,bp:128,sf:-24,nf:-6,lR:[128,6,38,6],lL:[128,6,38,6],aR:[178,12,178,12],aL:[178,12,178,12],pin:'fR fL'}],d:2,p:'mat',slerp:1,pivot:'feet3'},
-einbeinbruecke:{k:[{...SUPK,py:10,lL:[100,6,100,6],pin:'fR'},{...SUPK,py:35.8,nf:28,bp:-118,lR:[25,6,-75,6],lL:[28,6,28,6],aR:[-32,14,-32,14],aL:[-32,14,-32,14],pin:'fR'}],d:1.8,p:'mat',arc:1,headRest:1},
+einbeinbruecke:{k:[{bp:-90,lR:[55,6,-55,6],lL:[55,6,55,6],aR:[4,14,4,14],aL:[4,14,4,14],pin:'fR',py:10},{bp:-118,lR:[25,6,-75,6],lL:[-2,6,-2,6],aR:[-32,14,-32,14],aL:[-32,14,-32,14],pin:'fR',py:35.8,nf:28}],d:1.8,p:'mat',arc:1,headRest:1},
 goodmorning:{k:[{aR:[27,133,159,-70],aL:[27,133,159,-70],lR:[0,6,0,6],lL:[0,6,0,6],pin:'fR fL'},{bp:62,px:-12,lR:[78,5,64,5],lL:[78,5,64,5],aR:[27,133,159,-70],aL:[27,133,159,-70],pin:'fR fL'}],d:1.8,inv:1},
-kbswing:{k:[{bp:62,px:-20,lR:[88,8,64,8],lL:[88,8,64,8],aR:[30,4,30,4],aL:[30,4,30,4],pin:'fR fL'},{bp:-2,lR:[0,8,0,8],lL:[0,8,0,8],aR:[90,4,90,4],aL:[90,4,90,4],pin:'fR fL'}],d:1,p:'kb'},
-hipthrust:{k:[{py:42.6,bp:-90,lR:[0,10,-90,10],lL:[0,10,-90,10],aR:[8,22,40,22],aL:[8,22,40,22],pin:'fR fL'},{py:45,bp:-60,lR:[60,10,-30,10],lL:[60,10,-30,10],aR:[8,22,40,22],aL:[8,22,40,22],pin:'fR fL'}],d:1.6,inv:1,shPivot:1,headRest:1,p:['box','bar'],box:[['sh',30,110]]},
+kbswing:{k:[{bp:65,px:-23,lR:[107,14,59,14],lL:[107,14,59,14],aR:[8,-11,8,-11],aL:[8,-11,8,-11],pin:'fR fL'},{bp:-2,lR:[0,14,0,14],lL:[0,14,0,14],aR:[88,-10,88,-10],aL:[88,-10,88,-10],pin:'fR fL'}],d:1,p:'kb',kba:1},
+hipthrust:{k:[{py:42.6,bp:-90,lR:[0,10,-90,10],lL:[0,10,-90,10],aR:[15,27,15,0],aL:[15,27,15,0],pin:'fR fL'},{py:45,bp:-60,lR:[60,10,-30,10],lL:[60,10,-30,10],aR:[15,27,15,0],aL:[15,27,15,0],pin:'fR fL'}],d:1.6,inv:1,shPivot:1,headRest:1,p:['box','bar'],box:[['sh',30,110]]},
 einarmrudern:{k:[{bp:70,px:-10,lR:[40,6,30,6],lL:[60,6,20,6],aR:[70,10,70,10],aL:[70,8,70,8],pin:'hR fR fL'},{bp:70,px:-10,lR:[40,6,30,6],lL:[60,6,20,6],aR:[70,10,70,10],aL:[-25,10,85,0],pin:'hR fR fL'}],d:1.5,p:['box','db1'],box:[['hR',40,32]]},
 bulgarian:{k:[{lR:[20,6,10,6],lL:[-40,6,-90,6],pfL:70,aR:[0,10,0,10],aL:[0,10,0,10],pin:'fR fL'},{lR:[85,6,75,6],lL:[-10,6,-110,6],pfL:70,aR:[0,10,0,10],aL:[0,10,0,10],pin:'fR fL'}],d:1.6,inv:1,p:['box','db'],box:[['fL',36,40]]},
-aussenrot:{k:[{aR:[0,10,90,-35],pin:'fR fL'},{aR:[0,10,90,70],pin:'fR fL'}],d:1.4,slerp:1,p:'cableside',cz:-70},
+aussenrot:{k:[{aR:[0,5,90,-58],pin:'fR fL'},{aR:[0,5,90,55],pin:'fR fL'}],d:1.4,slerp:1,p:'cableside',cz:-70,ch:'R'},
 ringrudern:{k:[{bp:-50,aR:[90,14,90,14],aL:[90,14,90,14],pin:'fR fL'},{bp:-20,aR:[-35,10,92,0],aL:[-35,10,92,0],pin:'fR fL'}],d:1.5,pivot:1,p:'rings',tether:130},
 ringeinarm:{k:[{bp:-45,aR:[90,8,90,8],aL:[90,8,90,8],pin:'fR fL'},{bp:-20,aR:[-35,10,92,0],aL:[125,8,125,8],pin:'fR fL'}],d:1.5,pivot:1,p:'rings',tether:130,tetherHand:'R'},
-ringfacepull:{k:[{bp:-35,aR:[90,12,90,12],aL:[90,12,90,12],pin:'fR fL'},{bp:-20,aR:[100,70,195,-20],aL:[100,70,195,-20],pin:'fR fL'}],d:1.5,pivot:1,p:'rings',tether:130},
-ringy:{k:[{bp:-35,aR:[90,10,90,10],aL:[90,10,90,10],pin:'fR fL'},{bp:-20,aR:[165,35,165,35],aL:[165,35,165,35],pin:'fR fL'}],d:1.6,pivot:1,p:'rings',tether:130},
-ringscap:{k:[{py:54.1,sh:3,lR:[70,8,-20,8],lL:[70,8,-20,8],aR:[178,12,178,12],aL:[178,12,178,12],pin:'fR fL'},{py:58.1,sh:-1,lR:[70,8,-20,8],lL:[70,8,-20,8],aR:[178,12,178,12],aL:[178,12,178,12],pin:'fR fL'}],d:1.4,p:'rings',rings:110},
+ringfacepull:{k:[{bp:-35,aR:[100,12,100,12],aL:[100,12,100,12],pin:'fR fL'},{bp:-20,aR:[100,70,195,-20],aL:[100,70,195,-20],pin:'fR fL'}],d:1.5,pivot:1,p:'rings',tether:103},
+ringy:{k:[{bp:-35,aR:[100,10,100,10],aL:[100,10,100,10],pin:'fR fL'},{bp:-20,aR:[165,35,165,35],aL:[165,35,165,35],pin:'fR fL'}],d:1.6,pivot:1,p:'rings',tether:103},
+ringscap:{k:[{lR:[74,8,-20,8],lL:[74,8,-20,8],aR:[178,12,178,12],aL:[178,12,178,12],pin:'fR fL',py:52.1,sh:5},{lR:[74,8,-20,8],lL:[74,8,-20,8],aR:[178,12,178,12],aL:[178,12,178,12],pin:'fR fL',py:60.1,sh:-3}],d:1.4,p:'rings',rings:110},
 ringrollout:{k:[{py:50,bp:8,pfR:88,pfL:88,lR:[0,6,0,6],lL:[0,6,0,6],aR:[40,8,40,8],aL:[40,8,40,8]},{py:50,bp:58,pfR:88,pfL:88,lR:[0,6,0,6],lL:[0,6,0,6],aR:[165,8,165,8],aL:[165,8,165,8]}],d:1.8,kneel:1,anchor:[8,150],p:'rings'},
-nicken:{k:[{...SUPK,pin:'fR fL'},{...SUPK,hf:14,nf:-9,pin:'fR fL'}],d:1.4,headRest:1,p:'mat'},
-kopfheben:{k:[{...SUPK,pin:'fR fL'},{...SUPK,hf:16,nf:-9,pin:'fR fL'},{...SUPK,hf:16,nf:-3,pin:'fR fL'}],d:1.6,p:'mat'},
-bauchkopf:{k:[{...PR,nf:-8},{...PR,nf:-22,hf:12}],d:1.6,p:'towel'},
+nicken:{k:[{bp:-90,lR:[55,6,-55,6],lL:[55,6,-55,6],aR:[4,14,4,14],aL:[4,14,4,14],pin:'fR fL'},{bp:-90,lR:[55,6,-55,6],lL:[55,6,-55,6],aR:[4,14,4,14],aL:[4,14,4,14],pin:'fR fL',hf:20,nf:-8}],d:1.4,headRest:1,p:'mat',foc:['nt',56]},
+kopfheben:{k:[{bp:-90,lR:[55,6,-55,6],lL:[55,6,-55,6],aR:[4,14,4,14],aL:[4,14,4,14],pin:'fR fL'},{bp:-90,lR:[55,6,-55,6],lL:[55,6,-55,6],aR:[4,14,4,14],aL:[4,14,4,14],pin:'fR fL',hf:18,nf:-9},{bp:-90,lR:[55,6,-55,6],lL:[55,6,-55,6],aR:[4,14,4,14],aL:[4,14,4,14],pin:'fR fL',hf:18,nf:-1}],d:1.6,p:'mat',foc:['nt',56]},
+bauchkopf:{k:[{bp:90,pfR:70,pfL:70,lR:[0,4,0,4],lL:[0,4,0,4],aR:[0,10,0,10],aL:[0,10,0,10],nf:-8},{bp:90,pfR:70,pfL:70,lR:[0,4,0,4],lL:[0,4,0,4],aR:[0,10,0,10],aL:[0,10,0,10],nf:-22,hf:12}],d:1.6,p:'towel',foc:['nt',56]},
 vfnacken:{k:[{...QD},{...QD,nf:42,hf:12}],d:1.6,p:'mat'},
-isonacken:{k:[{nf:-4,hf:6},{nf:-4,hf:6,aR:[146,36,195,-78]},{nf:-4,hf:6},{nf:-4,hf:6,aR:[27,133,159,-70],aL:[27,133,159,-70]},{nf:-4,hf:6},{nf:-4,hf:6,aR:[118,6,-113,-4]},{nf:-4,hf:6},{nf:-4,hf:6,aL:[118,6,-113,-4]}],d:1.6,loop:1,slerp:1,tempo:[1.2,2.5,1.2,.3]},
-atem360:{k:[{...SUPK,aR:[5,35,40,-60],aL:[5,35,40,-60],pin:'fR fL'},{...SUPK,sf:-6,aR:[5,38,46,-60],aL:[5,38,46,-60],pin:'fR fL'}],d:2.8},
-buch:{k:[{sf:20,nf:24,hf:-20,aR:[6,8,6,8],aL:[6,8,6,8]},{sf:0,nf:0,hf:0}],d:2.4,p:'book'},
+isonacken:{k:[{nf:-4,hf:6,fh:1},{nf:-4,hf:6,fh:1,aR:[146,36,195,-78]},{nf:-4,hf:6,fh:1},{nf:-4,hf:6,fh:1,aR:[27,133,159,-70],aL:[27,133,159,-70]},{nf:-4,hf:6,fh:1},{nf:-4,hf:6,fh:1,aR:[118,6,247,-4]},{nf:-4,hf:6,fh:1},{nf:-4,hf:6,fh:1,aL:[118,6,247,-4]}],d:1.6,loop:1,tempo:[1.2,2.5,1.2,.3]},
+atem360:{k:[{bp:-90,lR:[55,6,-55,6],lL:[55,6,-55,6],aR:[-13,66,52,-59],aL:[-13,66,52,-59],pin:'fR fL'},{bp:-90,lR:[55,6,-55,6],lL:[55,6,-55,6],aR:[-20,72,49,-48],aL:[-20,72,49,-48],pin:'fR fL',bl:[1.5,4]}],d:2.8,p:'mat',tempo:[4,.3,6,.4]},
+buch:{k:[{sf:18,nf:7,hf:-25,pr:3,aR:[6,8,6,8],aL:[6,8,6,8]},{}],d:2.4,p:'book'},
 buchoffen:{k:[
  {py:18,wy:90,rl:-90,lR:[90,0,0,0],lL:[90,0,0,0],aR:[90,2,90,2],aL:[90,2,90,2],nf:10,pin:ALL},
  {py:18,wy:90,rl:-90,lR:[90,0,0,0],lL:[90,0,0,0],st:-30,nt:-25,aR:[95,80,95,80],aL:[90,2,90,2],pin:ALL.replace('hR ','')},
  {py:18,wy:90,rl:-90,lR:[90,0,0,0],lL:[90,0,0,0],st:-60,nt:-50,aR:[105,140,105,140],aL:[90,2,90,2],pin:ALL.replace('hR ','')}],d:1.8},
-besen:{k:[{aR:[25,32,25,32],aL:[25,32,25,32]},{aR:[180,28,180,28],aL:[180,28,180,28]},{aR:[188,30,188,30],aL:[188,30,188,30],sf:-10,nf:6}],d:1.6,p:'stick',grip:1},
+besen:{k:[{aR:[25,32,25,32],aL:[25,32,25,32]},{aR:[180,28,180,28],aL:[180,28,180,28]},{aR:[190,30,190,30],aL:[190,30,190,30]}],d:1.6,p:'stick',grip:1},
 wandengel:{k:[{bp:-.5,sf:2,nf:-2,hf:2,aR:[-60,85,182,0],aL:[-60,85,182,0]},{bp:-.5,sf:2,nf:-2,hf:2,aR:[5,155,170,30],aL:[5,155,170,30]}],d:2,p:'wall',wallTouch:1,wallArms:1},
 birddog:{k:[{...QD},{...QD,aR:[168,6,168,6],lL:[-12,4,-12,4],pin:'hL fR'},{...QD},{...QD,aL:[168,6,168,6],lR:[-12,4,-12,4],pin:'hR fL'}],d:1.5,loop:1},
 bruecke:{k:[{...SUPK,py:10,pin:'fR fL'},{...SUPK,py:35.8,nf:28,bp:-118,lR:[25,6,-75,6],lL:[25,6,-75,6],aR:[-32,14,-32,14],aL:[-32,14,-32,14],pin:'fR fL'}],d:1.8,p:'mat',arc:1,headRest:1},
@@ -573,9 +579,7 @@ deadbug:{k:[
  {bp:-90,sf:2,aR:[172,10,172,10],aL:[90,10,90,10],lR:[90,8,0,8],lL:[14,8,14,8]},
  {bp:-90,sf:2,aR:[90,10,90,10],aL:[90,10,90,10],lR:[90,8,0,8],lL:[90,8,0,8]},
  {bp:-90,sf:2,aR:[90,10,90,10],aL:[172,10,172,10],lR:[14,8,14,8],lL:[90,8,0,8]}],d:1.4,loop:1,p:'mat'},
-seitstuetz:{k:[
- {wy:90,py:12,rl:55,pfR:80,pfL:80,aR:[0,56,100,10],aL:[0,10,0,10],lR:[0,-35,-90,-35],lL:[0,28,-90,28],pin:'hR fR fL'},
- {wy:90,py:24,rl:68,pfR:80,pfL:80,aR:[0,69,100,10],aL:[0,90,0,90],lR:[0,-6,-90,-6],lL:[0,-3,-90,-3],pin:'hR fR fL'}],d:1.8,p:'mat'},
+seitstuetz:{k:[{wy:90,py:12.6,rl:55,pfR:80,pfL:80,aR:[0,56,100,10],aL:[0,10,0,10],lR:[0,-35,-90,1],lL:[0,32,-94,-6],pin:'hR'},{wy:90,py:24.4,rl:68,pfR:80,pfL:80,aR:[0,69,100,10],aL:[0,90,0,90],lR:[0,-6,-90,1],lL:[0,3,-90,-3],pin:'hR'}],d:1.8,p:'mat',tgt:{hR:[55.5,4.3,-24.2]}},
 ytw:{k:[
  {...PR,aR:[187,35,187,35],aL:[187,35,187,35],nf:-8},
  {...PR,aR:[-12,88,-12,88],aL:[-12,88,-12,88],nf:-8},
@@ -587,36 +591,32 @@ handtuch:{k:[{bp:-20,aR:[60,6,60,6],aL:[60,6,60,6],lR:[0,4,0,4],lL:[0,4,0,4],pin
 flaschen:{k:[{bp:52,lR:[80,6,48,6],lL:[80,6,48,6],aR:[52,6,52,6],aL:[52,6,52,6],pin:'fR fL'},{bp:52,lR:[80,6,48,6],lL:[80,6,48,6],aR:[-20,12,52,6],aL:[-20,12,52,6],pin:'fR fL'}],d:1.4,p:'bottles'},
 rucksack:{k:[{aR:[15,14,150,-25],aL:[15,14,150,-25],pin:'fR fL'},{bp:62,px:-21,lR:[80,6,45,6],lL:[80,6,45,6],aR:[15,14,150,-25],aL:[15,14,150,-25],pin:'fR fL'}],d:1.8,inv:1,p:'backpack'},
 wandsitz:{k:[{bp:-1,sf:2,nf:4,hf:-4,lR:[90,8,0,8],lL:[90,8,0,8],aR:[0,12,0,12],aL:[0,12,0,12],pin:'fR fL'},{bp:-1,sf:2,nf:4,hf:-4,lR:[90,8,0,8],lL:[90,8,0,8],aR:[0,12,0,12],aL:[0,12,0,12],pin:'fR fL'}],d:2.4,p:'wall',wallTouch:1},
-kind:{k:[
- {pfR:85,pfL:85,bp:100,sf:10,nf:20,lR:[135,14,-30,14],lL:[135,14,-30,14],aR:[180,12,180,12],aL:[180,12,180,12],pin:'fR fL'},
- {pfR:85,pfL:85,bp:100,sf:10,nf:20,lR:[135,14,-30,14],lL:[135,14,-30,14],ss:-22,aR:[180,-5,180,-5],aL:[160,45,160,45],pin:'fR fL'},
- {pfR:85,pfL:85,bp:100,sf:10,nf:20,lR:[135,14,-30,14],lL:[135,14,-30,14],aR:[180,12,180,12],aL:[180,12,180,12],pin:'fR fL'},
- {pfR:85,pfL:85,bp:100,sf:10,nf:20,lR:[135,14,-30,14],lL:[135,14,-30,14],ss:22,aR:[160,45,160,45],aL:[180,-5,180,-5],pin:'fR fL'}],d:1.8,loop:1,p:'mat',slerp:1},
-hueftbeuger:{k:[{pfL:85,py:49.9,lR:[80,6,0,6],lL:[-20,4,-80,4],aR:[0,10,0,10],aL:[0,10,0,10],pin:'fR'},{pfL:85,px:8,py:45.9,sf:-4,lR:[80,6,-10,6],lL:[-32,4,-80,4],aR:[0,10,0,10],aL:[0,10,0,10],pin:'fR'}],d:2,p:'pillow'},
+kind:{k:[{pfR:88,pfL:88,py:18.5,bp:62,sf:42,nf:10,lR:[133,10,-28,10],lL:[133,10,-28,10],pin:'fR fL',aR:[183,8,183,8],aL:[183,8,183,8]},{pfR:88,pfL:88,py:18.5,bp:62,sf:42,nf:10,lR:[133,10,-28,10],lL:[133,10,-28,10],pin:'fR fL',ss:-24,aR:[182,-14,182,-14],aL:[176,34,176,34]},{pfR:88,pfL:88,py:18.5,bp:62,sf:42,nf:10,lR:[133,10,-28,10],lL:[133,10,-28,10],pin:'fR fL',aR:[183,8,183,8],aL:[183,8,183,8]},{pfR:88,pfL:88,py:18.5,bp:62,sf:42,nf:10,lR:[133,10,-28,10],lL:[133,10,-28,10],pin:'fR fL',ss:24,aL:[182,-14,182,-14],aR:[176,34,176,34]}],d:1.8,loop:1,p:'mat',slerp:1},
+hueftbeuger:{k:[{pfL:85,py:49.9,lR:[80,6,0,6],lL:[-20,4,-80,4],aR:[0,10,0,10],aL:[0,10,0,10],pin:'fR'},{pfL:85,px:8,py:45.9,bp:-3,sf:4,lR:[80,6,-10,6],lL:[-35,4,-83,4],aR:[0,10,0,10],aL:[0,10,0,10],pin:'fR'}],d:2,p:'pillow'},
 brustdehn:{k:[{lR:[18,6,8,6],lL:[-8,4,-8,4],pfL:10,aR:[0,88,180,2],aL:[0,88,180,2],pin:'hR hL fR fL'},{px:8,bp:4,lR:[22,6,8,6],lL:[-16,4,-24,4],pfL:10,aR:[0,88,180,2],aL:[0,88,180,2],pin:'hR hL fR fL'}],d:2,p:'frame',frameArms:1,pivot:'feet'},
-latzug:{k:[{...SEATED,aR:[184,24,180,18],aL:[184,24,180,18]},{...SEATED,bp:-15,aR:[20,30,170,0],aL:[20,30,170,0]}],d:1.5,p:'lat',grip:64},
-kabelrudern:{k:[{py:36,bp:10,lR:[90,8,70,8],lL:[90,8,70,8],aR:[90,8,90,8],aL:[90,8,90,8],pin:'fR fL'},{py:36,bp:-2,lR:[90,8,70,8],lL:[90,8,70,8],aR:[-20,8,100,0],aL:[-20,8,100,0],pin:'fR fL'}],d:1.5,p:'row'},
+latzug:{k:[{lR:[90,8,0,8],lL:[90,8,0,8],pin:'fR fL',aR:[184,24,180,18],aL:[184,24,180,18]},{lR:[75,8,-15,8],lL:[75,8,-15,8],pin:'fR fL',bp:-15,aR:[20,30,170,0],aL:[20,30,170,0]}],d:1.5,p:'lat',grip:64},
+kabelrudern:{k:[{py:36,bp:6,lR:[90,8,70,8],lL:[90,8,70,8],aR:[90,8,90,8],aL:[90,8,90,8],pin:'fR fL'},{py:36,bp:-2,lR:[90,8,70,8],lL:[90,8,70,8],aR:[-20,8,92,0],aL:[-20,8,92,0],pin:'fR fL'}],d:1.5,p:'row'},
 facepull:{k:[{aR:[115,8,115,8],aL:[115,8,115,8],pin:'fR fL'},{aR:[100,70,195,-20],aL:[100,70,195,-20],pin:'fR fL'}],d:1.5,p:'cable'},
-reversefly:{k:[{...SEATED,bp:22,aR:[104,6,124,6],aL:[104,6,124,6]},{...SEATED,bp:22,aR:[108,84,108,68],aL:[108,84,108,68]}],d:1.6,p:'pad'},
+reversefly:{k:[{bp:22,lR:[112,8,22,8],lL:[112,8,22,8],aR:[104,6,124,6],aL:[104,6,124,6]},{bp:22,lR:[112,8,22,8],lL:[112,8,22,8],aR:[108,88,108,76],aL:[108,88,108,76]}],d:1.6,p:'pad'},
 hyper:{k:[{py:84,bp:150,lR:[105,6,105,6],lL:[105,6,105,6],aR:[40,-10,160,-45],aL:[40,-10,160,-45],nf:10,pin:'fR fL'},{py:84,bp:40,lR:[0,6,0,6],lL:[0,6,0,6],aR:[40,-10,160,-45],aL:[40,-10,160,-45],pin:'fR fL'}],d:1.8,p:'bench'},
-rdl:{k:[{aR:[2,8,2,8],aL:[2,8,2,8],pin:'fR fL'},{bp:72,px:-24,lR:[95,5,90,5],lL:[95,5,90,5],aR:[48,6,48,6],aL:[48,6,48,6],pin:'fR fL'}],d:1.8,inv:1,p:'db',dbx:'lat'},
+rdl:{k:[{aR:[16,0,22,0],aL:[16,0,22,0],pin:'fR fL'},{bp:72,px:-24,lR:[95,5,90,5],lL:[95,5,90,5],aR:[48,6,48,6],aL:[48,6,48,6],pin:'fR fL'}],d:1.8,inv:1,p:'db',dbx:'lat'},
 pallof:{k:[{lR:[8,10,0,10],lL:[8,10,0,10],aR:[10,12,160,-28],aL:[10,12,160,-28],pin:'fR fL'},{lR:[8,10,0,10],lL:[8,10,0,10],aR:[90,-4,90,-4],aL:[90,-4,90,-4],pin:'fR fL'}],d:1.5,p:'cableside'},
 suitcase:{k:[{lR:[25,2,8,2],lL:[-20,2,-38,2],aR:[-15,8,-5,8],aL:[0,8,0,8]},{lR:[-20,2,-38,2],lL:[25,2,8,2],aR:[18,8,28,8],aL:[0,8,0,8]}],d:.6,cyc:1,loop:1,gait:1,p:'db1'},
-kbdeadlift:{k:[{lR:[0,8,0,8],lL:[0,8,0,8],aR:[4,-7,4,-7],aL:[4,-7,4,-7],pin:'fR fL'},{bp:60,px:-14,lR:[95,8,55,8],lL:[95,8,55,8],aR:[58,-7,58,-7],aL:[58,-7,58,-7],nf:-14,pin:'fR fL'}],d:1.8,inv:1,p:'kb'},
-kbhalo:{k:[{aR:[87,37,173,-68],aL:[87,37,173,-68]},{aR:[103,87,191,-45],aL:[107,-40,231,-23],nf:6},{aR:[51,136,142,-41],aL:[51,136,142,-41],nf:10},{aR:[107,-40,231,-23],aL:[103,87,191,-45],nf:6}],d:1.1,loop:1,cyc:1,slerp:1,p:'kbhalo'},
-kbgorilla:{k:[{bp:65,px:-12,lR:[85,20,55,20],lL:[85,20,55,20],aR:[65,6,65,6],aL:[65,6,65,6],nf:-20,pin:'fR fL'},{bp:65,px:-12,lR:[85,20,55,20],lL:[85,20,55,20],aR:[-25,10,85,0],aL:[65,6,65,6],nf:-20,st:-8,pin:'fR fL'},{bp:65,px:-12,lR:[85,20,55,20],lL:[85,20,55,20],aR:[65,6,65,6],aL:[65,6,65,6],nf:-20,pin:'fR fL'},{bp:65,px:-12,lR:[85,20,55,20],lL:[85,20,55,20],aR:[65,6,65,6],aL:[-25,10,85,0],nf:-20,st:8,pin:'fR fL'}],d:1.1,loop:1,p:'kbs'},
-kbpress:{k:[{pfL:85,py:49.9,lR:[80,6,0,6],lL:[-20,4,-80,4],aR:[10,42,90,-60],aL:[10,18,145,-25],pin:'fR'},{pfL:85,py:49.9,lR:[80,6,0,6],lL:[-20,4,-80,4],aR:[10,42,90,-60],aL:[172,8,172,8],pin:'fR'}],d:1.6,p:['pillow','kbL']},
+kbdeadlift:{k:[{lR:[0,8,0,8],lL:[0,8,0,8],aR:[8,-9,8,-9],aL:[8,-9,8,-9],pin:'fR fL'},{bp:70,px:-32,lR:[126,8,70,8],lL:[126,8,70,8],aR:[66,-9,66,-9],aL:[66,-9,66,-9],nf:-14,pin:'fR fL'}],d:1.8,inv:1,p:'kb',kba:1},
+kbhalo:{k:[{nf:3,fh:1,aR:[44,17,179,-39],aL:[44,17,179,-39]},{nf:3,fh:1,aR:[53,52,186,-45],aL:[77,-7,221,-44]},{nf:3,fh:1,aR:[67,79,203,-47],aL:[124,-22,275,-39]},{nf:8,fh:1,aR:[160,36,295,-30],aL:[168,-14,316,-34]},{nf:8,fh:1,aR:[185,17,321,-39],aL:[185,17,321,-39]},{nf:8,fh:1,aR:[168,-14,316,-34],aL:[160,36,295,-30]},{nf:3,fh:1,aR:[124,-22,275,-39],aL:[67,79,203,-47]},{nf:3,fh:1,aR:[77,-7,221,-44],aL:[53,52,186,-45]}],d:.55,loop:1,cyc:1,slerp:1,p:'kbhalo'},
+kbgorilla:{k:[{bp:70,px:-32,lR:[128,24,74,18],lL:[128,24,74,18],nf:-20,aR:[70,-2,70,-2],aL:[70,-2,70,-2],pin:ALL},{bp:70,px:-32,lR:[128,24,74,18],lL:[128,24,74,18],nf:-20,aR:[-25,10,85,0],aL:[70,-2,70,-2],st:-8,pin:'hL fR fL'},{bp:70,px:-32,lR:[128,24,74,18],lL:[128,24,74,18],nf:-20,aR:[70,-2,70,-2],aL:[70,-2,70,-2],pin:ALL},{bp:70,px:-32,lR:[128,24,74,18],lL:[128,24,74,18],nf:-20,aR:[70,-2,70,-2],aL:[-25,10,85,0],st:8,pin:'hR fR fL'}],d:1.1,loop:1,p:'kbs',pivot:'feet'},
+kbpress:{k:[{pfL:85,py:49.9,lR:[80,6,0,6],lL:[-20,4,-80,4],pin:'fR',aR:[-15,35,21,-19],aL:[17,19,167,-28]},{pfL:85,py:49.9,lR:[80,6,0,6],lL:[-20,4,-80,4],pin:'fR',aR:[-15,35,21,-19],aL:[174,4,174,4]}],d:1.6,p:['pillow','kbL']},
 kbsldl:{k:[{aR:[10,30,10,30],aL:[0,6,0,6],lR:[4,4,0,4],lL:[0,4,0,4],pin:'fR'},{bp:75,lR:[78,4,62,4],lL:[-15,4,-15,4],aR:[75,30,75,30],aL:[75,6,75,6],nf:-24,pin:'fR'}],d:2,inv:1,pivot:'feet',p:'kbL'},
-kbmarsch:{k:[{aR:[8,16,140,-22],aL:[6,26,6,26],pin:'fR fL'},{aR:[8,16,140,-22],aL:[6,26,6,26],lL:[80,4,-10,4],pin:'fR'},{aR:[8,16,140,-22],aL:[6,26,6,26],lR:[80,4,-10,4],pin:'fL'},{aR:[8,16,140,-22],aL:[6,26,6,26],pin:'fR fL'}],d:.7,loop:1,cyc:1,p:'kbR'},
-muschel:{k:[{py:18,wy:90,rl:-90,lR:[45,0,-45,0],lL:[45,0,-45,0],aR:[10,30,60,-20],aL:[90,2,90,2],nf:6,pin:''},{py:18,wy:90,rl:-90,lR:[45,42,-45,42],lL:[45,0,-45,0],aR:[10,30,60,-20],aL:[90,2,90,2],nf:6,pin:''}],d:1.6,p:'mat'},
-seitbein:{k:[{py:18,wy:90,rl:-90,lR:[0,2,0,2],lL:[30,0,-40,0],aR:[10,30,60,-20],aL:[90,2,90,2],nf:6,pin:''},{py:18,wy:90,rl:-90,lR:[0,36,0,36],lL:[30,0,-40,0],aR:[10,30,60,-20],aL:[90,2,90,2],nf:6,pin:''}],d:1.6,p:'mat'},
-stepdown:{k:[{lR:[0,4,0,4],lL:[8,4,6,4],pfL:-10,aR:[10,40,90,-60],aL:[10,40,90,-60],pin:'fR'},{bp:18,lR:[58,4,-12,4],lL:[30,4,30,4],pfL:-15,aR:[10,40,90,-60],aL:[10,40,90,-60],pin:'fR'}],d:2,p:'box',box:[['fR',32,30]],tgt:{fR:[0,20,9]}},
-wadenheben:{k:[{bp:8,aR:[70,14,70,14],aL:[70,14,70,14],pin:'hR hL'},{bp:8,pfR:32,pfL:32,aR:[70,14,70,14],aL:[70,14,70,14],pin:'hR hL'}],d:1.4,p:'wallf'},
-kurzerfuss:{k:[{...SEATED,aR:[30,10,80,-30],aL:[30,10,80,-30]},{...SEATED,pfR:6,pfL:6,aR:[30,10,80,-30],aL:[30,10,80,-30]}],d:1.5,p:'stool'},
+kbmarsch:{k:[{aR:[17,19,167,-28],aL:[6,26,6,26],pin:'fR fL'},{aR:[17,19,167,-28],aL:[6,26,6,26],lL:[90,4,0,4],pin:'fR'},{aR:[17,19,167,-28],aL:[6,26,6,26],lR:[90,4,0,4],pin:'fL'},{aR:[17,19,167,-28],aL:[6,26,6,26],pin:'fR fL'}],d:.7,loop:1,cyc:1,p:'kbR'},
+muschel:{k:[{py:18,wy:90,rl:-90,lR:[45,0,-45,0],lL:[45,0,-45,0],aR:[10,30,60,-20],aL:[90,2,90,2],nf:6,pin:'fR fL'},{py:18,wy:90,rl:-90,lR:[35,29,-35,-31],lL:[45,0,-45,0],aR:[10,30,60,-20],aL:[90,2,90,2],nf:6,pin:'fR fL'}],d:1.6,p:'mat'},
+seitbein:{k:[{py:18,wy:90,rl:-90,lL:[30,0,-40,0],aR:[10,30,60,-20],aL:[90,2,90,2],nf:6,pin:'',lR:[-8,2,-8,2]},{py:18,wy:90,rl:-90,lL:[30,0,-40,0],aR:[10,30,60,-20],aL:[90,2,90,2],nf:6,pin:'',lR:[-8,32,-8,32]}],d:1.6,p:'mat'},
+stepdown:{k:[{lR:[0,4,0,4],lL:[8,4,6,4],pfL:-10,aR:[-15,35,21,-19],aL:[-15,35,21,-19],pin:'fR'},{bp:18,lR:[58,4,-12,4],lL:[30,4,30,4],pfL:-15,aR:[-15,35,21,-19],aL:[-15,35,21,-19],pin:'fR'}],d:2,p:'box',box:[['fR',32,30]],tgt:{fR:[0,20,9]}},
+wadenheben:{k:[{bp:4,lR:[4,4,4,4],lL:[4,4,4,4],aR:[39,25,119,-22],aL:[39,25,119,-22],pin:'hR hL'},{bp:4,lR:[4,4,4,4],lL:[4,4,4,4],pfR:36,pfL:36,px:2,aR:[39,25,119,-22],aL:[39,25,119,-22],pin:'hR hL'}],d:1.4,p:'wallf',palm:1,tgt:{hR:[40,124,14],hL:[40,124,-14]}},
+kurzerfuss:{k:[{lR:[90,8,0,8],lL:[90,8,0,8],pin:'fR fL',aR:[30,10,80,-30],aL:[30,10,80,-30]},{lR:[90,8,0,8],lL:[90,8,0,8],pin:'fR fL',aR:[30,10,80,-30],aL:[30,10,80,-30],ar:3}],d:1.5,p:'stool',foc:['fR',30],sole:1},
 einbeinstand:{k:[{aR:[6,30,6,30],aL:[6,30,6,30],pin:'fR fL'},{aR:[6,34,6,34],aL:[6,26,6,26],lL:[40,4,-30,4],px:1,pin:'fR'},{aR:[6,30,6,30],aL:[6,30,6,30],pin:'fR fL'},{aR:[6,26,6,26],aL:[6,34,6,34],lR:[40,4,-30,4],px:-1,pin:'fL'}],d:1.4,loop:1},
-fersenfall:{k:[{aR:[2,10,2,10],aL:[2,10,2,10]},{pfR:34,pfL:34,aR:[2,10,2,10],aL:[2,10,2,10]}],d:.6,tempo:[.7,.4,.18,.9]},
-wandslide:{k:[{aR:[88,18,178,18],aL:[88,18,178,18]},{aR:[140,24,172,24],aL:[140,24,172,24]}],d:1.8,p:'wallf'},
-beckenkipp:{k:[{...SUPK,aR:[4,14,4,14],aL:[4,14,4,14],pin:'fR fL'},{...SUPK,bp:-97,sf:-4,aR:[4,14,4,14],aL:[4,14,4,14],pin:'fR fL'}],d:1.6,p:'mat'},
+fersenfall:{k:[{aR:[-3,23,59,-1],aL:[2,10,2,10],pin:'hR'},{aR:[-3,23,59,-1],aL:[2,10,2,10],pin:'hR',pfR:36,pfL:36}],d:.6,tempo:[.7,.4,.18,.9],p:'box',box:[['hR',12,40]],tgt:{hR:[20,97,22]}},
+wandslide:{k:[{bp:2,lR:[2,4,2,4],lL:[2,4,2,4],aR:[92,7,183,1],aL:[92,7,183,1],pin:'fR fL'},{bp:7,pr:3,sh:1,lR:[7,4,7,4],lL:[7,4,7,4],aR:[147,6,187,18],aL:[147,6,187,18],pin:'fR fL'}],d:1.8,p:'wallf',pivot:'feet3'},
+beckenkipp:{k:[{bp:-70,sf:-30,nf:10,lR:[75,6,-35,6],lL:[75,6,-35,6],aR:[4,14,4,14],aL:[4,14,4,14],pin:'fR fL'},{bp:-97,sf:12,nf:-5,lR:[48,6,-62,6],lL:[48,6,-62,6],aR:[4,14,4,14],aL:[4,14,4,14],pin:'fR fL'}],d:1.6,p:'mat',headRest:1},
 goblet:{k:[{to:25,lR:[0,10,0,10],lL:[0,10,0,10],aR:[0,20,150,-30],aL:[0,20,150,-30],pin:'fR fL'},{to:25,bp:38,lR:[120,44,6,20],lL:[120,44,6,20],aR:[0,20,150,-30],aL:[0,20,150,-30],pin:'fR fL'}],d:1.8,inv:1,pivot:1,p:'kb'},
 beinpresse:{k:[{py:36,bp:-45,lR:[100,8,0,8],lL:[100,8,0,8],aR:[10,22,40,10],aL:[10,22,40,10]},{py:36,bp:-45,lR:[74,8,58,8],lL:[74,8,58,8],aR:[10,22,40,10],aL:[10,22,40,10]}],d:1.6,p:'sled',rail:1},
 plankball:{pivot:1,k:[{bp:82,pfR:10,pfL:10,aR:[84,2,175,4],aL:[84,2,175,4],lR:[0,4,0,4],lL:[0,4,0,4],pin:ALL},{bp:82,pfR:10,pfL:10,aR:[84,2,175,4],aL:[84,2,175,4],lR:[0,4,0,4],lL:[0,4,0,4],pin:ALL,nf:-4}],d:2.2,p:'mat'}
@@ -660,6 +660,8 @@ function figSetup(id,sd){
   const mn=[0,1,2].map(i=>Math.min(...all.map(p=>p[i]))),mx=[0,1,2].map(i=>Math.max(...all.map(p=>p[i])));
   s.c=mn.map((v,i)=>(v+mx[i])/2);s.c[1]=Math.max(s.c[1],mx[1]/2);
   s.R=Math.max(...all.map(p=>v3.ln(sb(p,s.c))))+12;s.A=poses[0];
+  // foc = [Punkt, Radius]: Ausschnitt vergrößern, wenn die Bewegung nur wenige Zentimeter groß ist
+  if(a.foc){const k=a.foc[0];s.c=k==='sp3'?s.A.sp[3]:s.A[k];s.R=a.foc[1]}
   // Griffbreite: engste Keyframe-Breite minus 2 cm, damit die Arme nie an ihr Reichweitenende stoßen
   // Seil/Handtuch: fester Ankerpunkt vor den Händen der Startstellung, Länge bleibt konstant
   if(a.tether){const P=poses[0],th=a.tetherHand,h=th?P['a'+th][2]:ml(ad(P.aR[2],P.aL[2]),.5),d=nm(sb(P['a'+(th||'R')][2],P['a'+(th||'R')][1]));s.L=a.tether;s.H=ad(h,ml(nm([d[0],d[1],0]),a.tether));if(!th)s.H[2]=0}
@@ -773,7 +775,7 @@ function projector(s){
 }
 function propItems(s,f){
   const A=s.A,PL=[].concat(s.a.p||[]),o=[],seg=(a,b,r,k)=>o.push({t:'s',a,b,r,k}),ball=(c,r,k)=>o.push({t:'b',p:c,r,k}),quad=(ps,k)=>o.push({t:'q',ps,k});
-  const h1=f.aR[2],h2=f.aL[2],hm=ml(ad(h1,h2),.5),Ah=ml(ad(A.aR[2],A.aL[2]),.5);
+  const h1=f.aR[2],h2=f.aL[2],ch=s.a.ch,hm=ch?f['hn'+ch]:ml(ad(h1,h2),.5),Ah=ch?A['hn'+ch]:ml(ad(A.aR[2],A.aL[2]),.5);
   const allA=ptsR(A),mnx=Math.min(...allA.map(q=>q[0])),mxx=Math.max(...allA.map(q=>q[0]));
   const seat=(h=A.O,w=12)=>{const y=h[1]-16;seg([h[0]-w,y,h[2]],[h[0]+w,y,h[2]],7,'pr');seg([h[0],y,h[2]],[h[0],0,h[2]],3,'pr')};
   for(const p of PL)switch(p){
@@ -809,7 +811,7 @@ function propItems(s,f){
     case'backpack':seg(ad(hm,ml(f.C[1],-9)),ad(hm,ml(f.C[1],9)),9,'ac');break;
     case'bottles':for(const h of[f.hnR,f.hnL])seg(ad(h,[0,2,0]),ad(h,[0,-14,0]),3.6,'ac');break;
     case'db':case'db1':const ax=s.a.dbx==='lat'?ml(f.C[2],10):[10,0,0];for(const h of p==='db'?[f.hnR,f.hnL]:[f.hnL]){const g=ml(ad(h,f[h===f.hnR?'aR':'aL'][2]),.5);seg(sb(g,ax),ad(g,ax),1.8,'pr');ball(sb(g,ax),4.5,'br');ball(ad(g,ax),4.5,'br')}break;
-    case'kb':ball(ad(hm,[6,-6,0]),8,'acb');break;
+    case'kb':{const d=s.a.kba?ml(nm(sb(hm,ml(ad(f.aR[1],f.aL[1]),.5))),14):[6,-6,0];ball(ad(hm,d),8,'acb');break}
     case'kbR':case'kbL':case'kbs':for(const hn of p==='kbR'?[f.hnR]:p==='kbL'?[f.hnL]:[f.hnR,f.hnL]){seg(hn,ad(hn,[0,-4,0]),1.4,'pr');ball(ad(hn,[0,-10,0]),7,'acb')}break;
     case'kbhalo':ball(ad(hm,[0,7,0]),7.5,'acb');break;
     case'bench':{const z=A.O[2],ft=ml(ad(A.lR[2],A.lL[2]),.5);
@@ -835,9 +837,15 @@ function render3d(s,f){
   const seg=(a,b,r,k)=>it.push({t:'s',a,b,r,k}),ball=(p,r,k)=>it.push({t:'b',p,r,k});
   for(let i=1;i<4;i++)seg(f.sp[i],f.sp[i+1],i===3?9.5:8.5,'b');
   seg(f.sp[0],f.sp[1],9,'b');
+  if(f.bl&&f.bl[0]>.1){const d=ml(f.C[0],f.bl[0]);seg(ad(f.sp[1],d),ad(f.sp[2],d),8.5,'b')}
+  if(f.bl&&f.bl[1]>.1)for(const sg of[-1,1]){const d=ml(f.C[2],sg*f.bl[1]);seg(ad(f.sp[2],d),ad(f.sp[3],d),8.5,'b')}
   seg(f.shR,f.shL,5,'b');seg(f.hR,f.hL,6.5,'b');seg(f.sp[4],f.nt,4,'b');seg(f.nt,f.head,4,'b');
   for(const[L,hn]of[[f.aR,f.hnR],[f.aL,f.hnL]]){seg(L[0],L[1],4.6,'b');seg(L[1],L[2],4,'b');seg(L[2],hn,3.2,'b');ball(L[1],4.4,'jt');ball(L[2],3.6,'jt')}
-  for(const[L,ft]of[[f.lR,f.fR],[f.lL,f.fL]]){seg(L[0],L[1],6.4,'b');seg(L[1],L[2],5.2,'b');seg(L[2],ft,3.6,'b');ball(L[1],5.4,'jt');ball(L[2],4.4,'jt')}
+  for(const[L,ft]of[[f.lR,f.fR],[f.lL,f.fL]]){seg(L[0],L[1],6.4,'b');seg(L[1],L[2],5.2,'b');if(s.a.sole){
+    // ausgearbeiteter Fuß: Ferse, Längsgewölbe, Ballen, Zehen; ar hebt das Gewölbe und zieht den Ballen zur Ferse
+    const u=nm(sb(ft,L[2])),q=(x,y)=>[L[2][0]+u[0]*x,y,L[2][2]+u[2]*x],w=f.ar||0;
+    seg(L[2],q(-3,3.4),3.4,'b');seg(q(-3,3.4),q(4,4.4+w),2.2,'b');seg(q(4,4.4+w),q(12-w,2.6),2.2,'b');seg(q(12-w,2.2),q(17-w,2),2,'b')}
+    else seg(L[2],ft,3.6,'b');ball(L[1],5.4,'jt');ball(L[2],4.4,'jt')}
   for(const p of[f.shR,f.shL,f.hR,f.hL])ball(p,5.2,'jt');
   for(let i=1;i<5;i++)ball(f.sp[i],3.4,'vt');
   ball(f.nt,3,'vt');
