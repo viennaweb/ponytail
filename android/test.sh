@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/out"; mkdir -p test
 PKG=io.github.viennaweb.ponytail.health
-BT=$(ls -d "$ANDROID_HOME"/build-tools/[0-9]* | grep -v -- - | sort -V | tail -1)
+BT=$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | grep -v -- - | sort -V | tail -1)
 keytool -genkeypair -keystore t.jks -storepass testtest -alias t -keyalg RSA -keysize 2048 -dname CN=test 2>/dev/null
 "$BT/apksigner" sign --ks t.jks --ks-pass pass:testtest --out test.apk ponytail-health-unsigned.apk
 adb install -r test.apk

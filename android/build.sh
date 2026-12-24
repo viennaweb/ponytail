@@ -3,7 +3,7 @@
 # Braucht ANDROID_HOME mit build-tools und platforms/android-35 (oder neuer).
 set -euo pipefail
 cd "$(dirname "$0")"
-BT=$(ls -d "$ANDROID_HOME"/build-tools/[0-9]* | grep -v -- - | sort -V | tail -1)
+BT=$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | grep -v -- - | sort -V | tail -1)
 JAR=$ANDROID_HOME/platforms/android-35/android.jar
 rm -rf out && mkdir -p out/classes
 "$BT/aapt2" compile --dir res -o out/res.zip
