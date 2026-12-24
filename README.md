@@ -13,14 +13,16 @@ js/app.js               gesamte Logik:
                           Zeile ~134  MUSC/MUS  Muskeln, Körperregionen, Haupt-/Nebenmuskeln je Übung
                           Zeile ~167  bodyMap   Körperkarte (vorne/hinten) zum Antippen und Anzeigen
                           Zeile ~192  backupSave/backupLoad  Daten sichern/wiederherstellen (JSON-Datei)
-                          Zeile ~210  planRelax/plan()  Zusammenstellung einer Einheit (Fokus-Regionen bevorzugt; Entspannen sortiert Stand → Liegen)
-                          Zeile ~364  fkR()     3D-Skelett (Vorwärtskinematik)
-                          Zeile ~436  ANIM      Keyframes je Übung
-                          Zeile ~539  figSetup  / frameAt: Zeitachse, IK, Sonderoptionen (tether, kneel, rail, shPivot …)
-                          Zeile ~676  propItems Geräte und Requisiten (Ringe, Bank, Wand, Langhantel …)
-                          Zeile ~735  render3d  SVG-Renderer
-                          Zeile ~831  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
-                          Zeile ~990  adapt()   Level-Anpassung nach Anstrengung und Schmerz (Antworten in Worten, intern Stufen 1–10)
+                          Zeile ~212  planRelax/plan()  Zusammenstellung einer Einheit (Fokus-Regionen bevorzugt; Entspannen sortiert Stand → Liegen)
+                          Zeile ~445  fkR()     3D-Skelett (Vorwärtskinematik)
+                          Zeile ~517  ANIM      Keyframes je Übung
+                          Zeile ~621  SIDE      Seite je einseitiger Übung; die andere Seite wird gespiegelt
+                          Zeile ~629  figSetup  / frameAt: Zeitachse, IK, Sonderoptionen (tether, kneel, rail, shPivot …)
+                          Zeile ~768  propItems Geräte und Requisiten (Ringe, Bank, Wand, Langhantel …)
+                          Zeile ~827  render3d  SVG-Renderer
+                          Zeile ~928  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
+                          Zeile ~934  count()   Countdown der letzten 5 Sekunden (Sprachausgabe, sonst eingebettete Aufnahmen)
+                          Zeile ~1009  adapt()   Level-Anpassung nach Anstrengung und Schmerz (Antworten in Worten, intern Stufen 1–10)
                           Zeile ~232  cycle()   4-Wochen-Block (Ankommen, Aufbauen, Fordern, Erholen), wkDose, Wochenziel pro Körperregion
 fonts/                  woff2-Dateien
 icons/                  App-Icons (192, 512, maskable, Apple)
