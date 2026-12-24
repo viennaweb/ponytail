@@ -9,7 +9,6 @@ keytool -genkeypair -keystore t.jks -storepass testtest -alias t -keyalg RSA -ke
 adb install -r test.apk
 shot() { adb exec-out screencap -p > "test/$1.png"; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb pull /sdcard/u.xml "test/$1.xml" >/dev/null 2>&1 || true
   echo "== $1: $(adb shell dumpsys window | grep -m1 mCurrentFocus)"; grep -o 'text="[^"]\+"' "test/$1.xml" | head -20 || true; }
-weg() { adb logcat -d | grep 'START u0\|Displayed\|permissioncontroller\|HealthConnect\|PermissionsActivity\|GrantPermissions\|Force finishing' | grep -v 'WindowManager\|CoreBack\|ApkAssets\|nativeloader' | cut -c1-330 | tail -25; }
 open() { adb shell am start -W -a android.intent.action.VIEW -d "'$1'" "$PKG" >/dev/null; sleep 6; }
 fail() { echo "::error::$1"; adb logcat -d | grep -i 'ponytail\|AndroidRuntime\|healthconnect' | tail -5; exit 1; }
 # Tippt auf den Text und wartet, bis er da ist
@@ -21,9 +20,8 @@ adb shell settings put global hide_error_dialogs 1  # der Startbildschirm des Em
 adb shell am force-stop com.google.android.apps.nexuslauncher
 NOW=$(($(date +%s) * 1000)); D=86400000
 adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 5; shot 1-start
-adb logcat -c; open "ponytail://health?s=abc0,$((NOW - 7200000)),25,home"; shot 2-erlaubnis; weg
-tap "Get started"; shot 3-erlaubnis
-weg; tap "Allow all"; tap "Allow"; sleep 4
+adb logcat -c; open "ponytail://health?s=abc0,$((NOW - 7200000)),25,home"; shot 2-erlaubnis
+tap "Get started"; shot 3-erlaubnis; tap "Allow all"; tap "Allow"; sleep 4
 adb logcat -d -s PonytailHealth | grep -q 'geschrieben: 1$' || { shot 4-danach; fail "Nach dem Erlauben wurde nichts geschrieben"; }
 adb logcat -c
 open "ponytail://health?s=abc1,$((NOW - 3600000)),25,home;abc2,$((NOW - D)),40,gym;abc3,$((NOW - 2 * D)),13,relax;zukunft,$((NOW + D)),20,home;kaputt,x"
@@ -32,4 +30,5 @@ grep -q 'geschrieben: 3$' test/log.txt || fail "3 Einheiten erwartet: $(tail -3 
 adb logcat -c; open "ponytail://health?s=abc1,$((NOW - 3600000)),25,home"
 adb logcat -d -s PonytailHealth | grep -q 'geschrieben: 1$' || fail "Erneutes Senden schlägt fehl"
 adb shell am start -W -a android.health.connect.action.HEALTH_HOME_SETTINGS >/dev/null; sleep 5; shot 5-health-connect
+adb uninstall $PKG >/dev/null; adb install ../ponytail-health.apk  # das ausgelieferte, signierte APK
 echo "::notice::Erlaubnis, Eintragen in Health Connect und erneutes Senden funktionieren"
