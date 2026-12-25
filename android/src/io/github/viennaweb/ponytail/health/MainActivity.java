@@ -37,8 +37,12 @@ import java.util.List;
  */
 public class MainActivity extends Activity {
   static final String PERM = "android.permission.health.WRITE_EXERCISE", TAG = "PonytailHealth";
+  boolean ui;
 
   @Override protected void onCreate(Bundle b) { super.onCreate(b); if (b == null) handle(); else show(null); }
+
+  // Beim Zurückkommen neu zeichnen: Erlaubnis und Zahl der Einträge können sich geändert haben
+  @Override protected void onRestart() { super.onRestart(); if (ui) show(null); }
 
   boolean granted() { return checkSelfPermission(PERM) == PackageManager.PERMISSION_GRANTED; }
 
@@ -117,6 +121,7 @@ public class MainActivity extends Activity {
   }
 
   void show(String problem) {
+    ui = true;
     LinearLayout l = new LinearLayout(this);
     l.setOrientation(LinearLayout.VERTICAL);
     int p = (int) (24 * getResources().getDisplayMetrics().density);
