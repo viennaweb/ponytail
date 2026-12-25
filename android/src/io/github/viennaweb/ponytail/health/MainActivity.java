@@ -1,8 +1,10 @@
 package io.github.viennaweb.ponytail.health;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.health.connect.HealthConnectException;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.InsertRecordsResponse;
@@ -100,6 +102,16 @@ public class MainActivity extends Activity {
         });
   }
 
+  /** Bevorzugt die installierte Web-App, denn nur dort (nicht in einem anderen Browser) liegt der Verlauf. */
+  void openPonytail() {
+    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://viennaweb.github.io/ponytail/#profil"))
+        .addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+    for (ResolveInfo r : getPackageManager().queryIntentActivities(i, PackageManager.MATCH_ALL))
+      if (r.activityInfo.packageName.contains("webapk")) i.setPackage(r.activityInfo.packageName);
+    try { startActivity(i); }
+    catch (ActivityNotFoundException e) { show("Es wurde kein Browser gefunden, der Ponytail öffnen kann."); }
+  }
+
   void show(String problem) {
     LinearLayout l = new LinearLayout(this);
     l.setOrientation(LinearLayout.VERTICAL);
@@ -107,9 +119,14 @@ public class MainActivity extends Activity {
     l.setPadding(p, p, p, p);
     text(l, "Ponytail Health", 28);
     if (problem != null) text(l, problem, 18);
-    text(l, granted() ? "Zugriff ist erlaubt. Deine Einheiten kommen aus Ponytail und werden in Health Connect eingetragen."
-        : "Damit deine Einheiten in Samsung Health landen, braucht diese App die Erlaubnis, Trainings in Health Connect einzutragen.", 18);
-    if (!granted()) button(l, "Zugriff erlauben", () -> requestPermissions(new String[] {PERM}, 1));
+    if (granted()) {
+      text(l, "Fertig eingerichtet. Diese App musst du nicht mehr öffnen: Trainiert und übertragen wird in Ponytail.", 18);
+      button(l, "Ponytail öffnen", this::openPonytail);
+      text(l, "In Ponytail findest du unter Profil die Karte „Samsung Health“. Dort schaltest du die Übertragung ein.", 16);
+    } else {
+      text(l, "Damit deine Einheiten in Samsung Health landen, braucht diese App die Erlaubnis, Trainings in Health Connect einzutragen.", 18);
+      button(l, "Zugriff erlauben", () -> requestPermissions(new String[] {PERM}, 1));
+    }
     button(l, "Health Connect öffnen", () -> startActivity(new Intent("android.health.connect.action.HEALTH_HOME_SETTINGS")));
     text(l, "Damit Samsung Health die Einträge übernimmt: in Health Connect unter App-Berechtigungen „Samsung Health“ das Lesen von Trainings erlauben und Samsung Health danach einmal öffnen.", 16);
     text(l, "Datenschutz: Übertragen werden nur Beginn, Dauer und Art der Einheit. Die Daten bleiben auf deinem Handy in Health Connect. Diese App liest keine Gesundheitsdaten und hat keinen Internetzugriff.", 14);
@@ -129,6 +146,8 @@ public class MainActivity extends Activity {
   void button(LinearLayout l, String t, Runnable r) {
     Button v = new Button(this);
     v.setText(t); v.setAllCaps(false); v.setOnClickListener(x -> r.run());
-    l.addView(v);
+    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+    lp.bottomMargin = (int) (16 * getResources().getDisplayMetrics().density);
+    l.addView(v, lp);
   }
 }

@@ -33,5 +33,8 @@ grep -q 'geschrieben: 3$' test/log.txt || fail "3 Einheiten erwartet: $(tail -3 
 adb logcat -c; open "ponytail://health?s=abc1,$((NOW - 3600000)),25,home"
 adb logcat -d -s PonytailHealth | grep -q 'geschrieben: 1$' || fail "Erneutes Senden schlägt fehl"
 adb shell am start -W -a android.health.connect.action.HEALTH_HOME_SETTINGS >/dev/null; sleep 5; shot 5-health-connect
+adb logcat -c; adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 5; shot 6-fertig
+echo "PNG $(base64 -w 0 test/6-fertig.png)"
+tap "Ponytail öffnen"; adb logcat -d | grep 'START u0.*https://viennaweb.github.io' || fail "Ponytail wird nicht geöffnet"
 adb uninstall $PKG >/dev/null; adb install ../ponytail-health.apk  # das ausgelieferte, signierte APK
 echo "::notice::Erlaubnis, Eintragen in Health Connect und erneutes Senden funktionieren"
