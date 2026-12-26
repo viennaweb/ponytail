@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.viennaweb.ponytail.health"
-    android:versionCode="2" android:versionName="1.1">
+    android:versionCode="3" android:versionName="1.2">
   <!-- 34 = Android 14: ab da ist Health Connect Teil von Android, die App braucht keine Bibliotheken -->
   <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="35"/>
   <uses-permission android:name="android.permission.health.WRITE_EXERCISE"/>

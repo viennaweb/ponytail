@@ -27,14 +27,14 @@ adb logcat -c; open "ponytail://health?s=abc0,$((NOW - 7200000)),25,home"; shot 
 tap "Get started"; shot 3-erlaubnis; tap "Allow all"; tap "Allow"; sleep 4
 adb logcat -d -s PonytailHealth | grep -q 'geschrieben: 1$' || { shot 4-danach; fail "Nach dem Erlauben wurde nichts geschrieben"; }
 adb logcat -c
-open "ponytail://health?s=abc1,$((NOW - 3600000)),25,home;abc2,$((NOW - D)),40,gym;abc3,$((NOW - 2 * D)),13,relax;zukunft,$((NOW + D)),20,home;kaputt,x"
+open "ponytail://health?s=abc1,$((NOW - 3600000)),25,home;abc2,$((NOW - D)),40,gym;abc3,$((NOW - 2 * D)),13,relax;abc4,$((NOW - 3 * D)),19,cardio;zukunft,$((NOW + D)),20,home;kaputt,x"
 adb logcat -d -s PonytailHealth | tee test/log.txt
-grep -q 'geschrieben: 3$' test/log.txt || fail "3 Einheiten erwartet: $(tail -3 test/log.txt | tr '\n' ' ')"
+grep -q 'geschrieben: 4$' test/log.txt || fail "4 Einheiten erwartet: $(tail -3 test/log.txt | tr '\n' ' ')"
 adb logcat -c; open "ponytail://health?s=abc1,$((NOW - 3600000)),25,home"
 adb logcat -d -s PonytailHealth | grep -q 'geschrieben: 1$' || fail "Erneutes Senden schlägt fehl"
 adb shell am start -W -a android.health.connect.action.HEALTH_HOME_SETTINGS >/dev/null; sleep 5; shot 5-health-connect
 adb logcat -c; adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 5; shot 6-fertig
-grep -q "eingetragen: 4 Einheiten" test/6-fertig.xml || fail "4 Einheiten in Health Connect erwartet"
+grep -q "eingetragen: 5 Einheiten" test/6-fertig.xml || fail "5 Einheiten in Health Connect erwartet"
 tap "Ponytail öffnen"; adb logcat -d | grep 'START u0.*https://viennaweb.github.io' || fail "Ponytail wird nicht geöffnet"
 adb uninstall $PKG >/dev/null; adb install ../ponytail-health.apk  # das ausgelieferte, signierte APK
 echo "::notice::Erlaubnis, Eintragen in Health Connect und erneutes Senden funktionieren"
