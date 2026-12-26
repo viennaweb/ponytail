@@ -1,6 +1,6 @@
 # Ponytail – Progressive Web App
 
-Ponytail ist eine Trainings-App für Körperhaltung und Skoliose, mit den Modi Zuhause, Gym und Entspannen (ruhiger Dehn- und Mobilisationsfluss mit Atemkreis und Sprachansage). Die Übungen werden als 3D-Animationen vorgeführt. Die App kommt ohne Build-Schritt und ohne Abhängigkeiten aus und läuft auch offline.
+Ponytail ist eine Trainings-App für Körperhaltung und Skoliose, mit den Modi Zuhause, Gym, Cardio (Intervalle in Runden, eigenes Cardio-Level) und Entspannen (ruhiger Dehn- und Mobilisationsfluss mit Atemkreis und Sprachansage). Die Übungen werden als 3D-Animationen vorgeführt. Die App kommt ohne Build-Schritt und ohne Abhängigkeiten aus und läuft auch offline.
 
 ## Aufbau
 
@@ -9,22 +9,24 @@ index.html              Seitengerüst (alle Ansichten), bindet CSS/JS ein, regis
 css/style.css           Gestaltung (Hell/Dunkel über light-dark())
 css/fonts.css           Schriften Archivo + Inter, lokal eingebunden (keine Google-Anfragen)
 js/app.js               gesamte Logik:
-                          Zeile ~6    EX        Übungskatalog (Name, Kategorie, Dosierung b..m, Hinweise cu)
-                          Zeile ~134  MUSC/MUS  Muskeln, Körperregionen, Haupt-/Nebenmuskeln je Übung
-                          Zeile ~167  bodyMap   Körperkarte (vorne/hinten) zum Antippen und Anzeigen
-                          Zeile ~192  backupSave/backupLoad  Daten sichern/wiederherstellen (JSON-Datei)
-                          Zeile ~216  planRelax/plan()  Zusammenstellung einer Einheit (Fokus-Regionen bevorzugt; Entspannen sortiert Stand → Liegen)
-                          Zeile ~449  fkR()     3D-Skelett (Vorwärtskinematik)
-                          Zeile ~521  ANIM      Keyframes je Übung
-                          Zeile ~625  SIDE      Seite je einseitiger Übung; die andere Seite wird gespiegelt
-                          Zeile ~633  figSetup  / frameAt: Zeitachse, IK, Sonderoptionen (tether, kneel, rail, shPivot …)
-                          Zeile ~772  propItems Geräte und Requisiten (Ringe, Bank, Wand, Langhantel …)
-                          Zeile ~831  render3d  SVG-Renderer
-                          Zeile ~934  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
-                          Zeile ~940  count()   Countdown der letzten 5 Sekunden (Sprachausgabe, sonst eingebettete Aufnahmen)
-                          Zeile ~1015  adapt()   Level-Anpassung nach Anstrengung und Schmerz (Antworten in Worten, intern Stufen 1–10)
-                          Zeile ~236  cycle()   4-Wochen-Block (Ankommen, Aufbauen, Fordern, Erholen), wkDose, Wochenziel pro Körperregion
-                          Zeile ~204  shSend    Übergabe an Samsung Health über die Zusatz-App
+                          Zeile ~7    EX        Übungskatalog (Name, Kategorie, Dosierung b..m, Hinweise cu)
+                          Zeile ~148  MUSC/MUS  Muskeln, Körperregionen, Haupt-/Nebenmuskeln je Übung
+                          Zeile ~183  bodyMap   Körperkarte (vorne/hinten) zum Antippen und Anzeigen
+                          Zeile ~208  backupSave/backupLoad  Daten sichern/wiederherstellen (JSON-Datei)
+                          Zeile ~232  planRelax/plan()  Zusammenstellung einer Einheit (Fokus-Regionen bevorzugt; Entspannen sortiert Stand → Liegen)
+                          Zeile ~242  planCardio()  Cardio-Einheit: Aufwärmen, Zirkel, Ausklang; zählt nicht zum 4-Wochen-Block
+                          Zeile ~481  fkR()     3D-Skelett (Vorwärtskinematik)
+                          Zeile ~561  ANIM      Keyframes je Übung
+                          Zeile ~659  Cardio    Schrittfolgen mit Fußzielen je Keyframe (Feld t)
+                          Zeile ~684  SIDE      Seite je einseitiger Übung; die andere Seite wird gespiegelt
+                          Zeile ~692  figSetup  / frameAt: Zeitachse, IK, Sonderoptionen (tether, kneel, rail, shPivot …)
+                          Zeile ~837  propItems Geräte und Requisiten (Ringe, Bank, Wand, Langhantel …)
+                          Zeile ~896  render3d  SVG-Renderer
+                          Zeile ~1008  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
+                          Zeile ~1014  count()   Countdown der letzten 5 Sekunden (Sprachausgabe, sonst eingebettete Aufnahmen)
+                          Zeile ~1092  adapt()   Level-Anpassung nach Anstrengung und Schmerz (Antworten in Worten, intern Stufen 1–10)
+                          Zeile ~263  cycle()   4-Wochen-Block (Ankommen, Aufbauen, Fordern, Erholen), wkDose, Wochenziel pro Körperregion
+                          Zeile ~220  shSend    Übergabe an Samsung Health über die Zusatz-App
 android/                Zusatz-App „Ponytail Health“: trägt Einheiten in Health Connect ein, Samsung Health liest sie dort
 fonts/                  woff2-Dateien
 icons/                  App-Icons (192, 512, maskable, Apple)
