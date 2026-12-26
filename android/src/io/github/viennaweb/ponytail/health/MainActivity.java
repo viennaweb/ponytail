@@ -71,8 +71,8 @@ public class MainActivity extends Activity {
         boolean gym = f[3].equals("gym"), relax = f[3].equals("relax"), cardio = f[3].equals("cardio");
         int type = gym ? ExerciseSessionType.EXERCISE_SESSION_TYPE_STRENGTH_TRAINING
             : relax ? ExerciseSessionType.EXERCISE_SESSION_TYPE_STRETCHING
-            // „Cardio“ gibt es in Health Connect nicht als Art; Belastung und Pause im Wechsel = Intervalltraining
-            : cardio ? ExerciseSessionType.EXERCISE_SESSION_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING
+            // „Cardio“ gibt es nicht als Art. Eigene Namen sieht Samsung Health bei „Sonstiges“ vor (OTHER + CUSTOM_TITLE), der Titel steht unten
+            : cardio ? ExerciseSessionType.EXERCISE_SESSION_TYPE_OTHER_WORKOUT
             : ExerciseSessionType.EXERCISE_SESSION_TYPE_CALISTHENICS;
         // Gleiche clientRecordId = gleicher Eintrag, keine Dubletten. Ohne höhere Version würde Health Connect
         // erneutes Senden still verwerfen, und Samsung Health bekäme beim zweiten Versuch keine Änderung zu sehen.
