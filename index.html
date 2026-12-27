@@ -26,7 +26,7 @@
     <div class="wrap">
       <div>
         <h1 id="greet">Aufrichten, Schritt für Schritt.</h1>
-        <p class="lead">Kurze, geführte Einheiten für Haltung und Rücken. Nach jeder Einheit sagst du, wie anstrengend es war und ob etwas wehgetan hat, und Ponytail passt die nächste Einheit daran an.</p>
+        <p class="lead">Kurze, geführte Einheiten für Haltung und Rücken. Nach jeder Übung sagst du, wie anstrengend sie war und ob etwas wehgetan hat, und Ponytail passt genau diese Übung und den Körperbereich an.</p>
         <div class="ctrls">
           <div class="seg" role="group" aria-label="Ort" id="segMode"></div>
           <div class="seg" role="group" aria-label="Dauer" id="segDur"></div>
@@ -54,7 +54,7 @@
     <div class="card focus"><div><h3>Was willst du trainieren?</h3><p class="muted">Tippe Körperregionen an. Ponytail stellt deine Einheiten dann bevorzugt aus Übungen zusammen, die genau dort arbeiten.</p><p id="focusTxt"></p><button class="ghost" id="focusClear" style="min-height:36px;padding:4px 12px;font-size:14px">Auswahl löschen</button></div><div id="focusMap"></div></div>
     <p></p>
     <div class="grid3">
-      <div class="card"><h3>So passt sich Ponytail an</h3><p class="muted">Nach jeder Einheit sagst du, wie anstrengend es war. „Fordernd“ ist genau richtig. War es leichter, steigt dein Level, war es zu viel, sinkt es. Schmerz hat immer Vorrang. Dazu plant Ponytail in Blöcken von 4 Wochen mit einer Erholungswoche.</p><p style="margin:8px 0 0"><button class="lnk" data-info="1">So wirst du stärker</button></p></div>
+      <div class="card"><h3>So passt sich Ponytail an</h3><p class="muted">Du bewertest jede Übung gleich in der Pause danach. „Fordernd“ ist genau richtig. War sie leichter, wird sie gesteigert, war sie zu viel, wird sie leichter. Jede Körperregion hat ihr eigenes Level, ähnliche Übungen ziehen mit. Schmerz hat immer Vorrang. Dazu plant Ponytail in Blöcken von 4 Wochen mit einer Erholungswoche.</p><p style="margin:8px 0 0"><button class="lnk" data-info="1">So wirst du stärker</button></p></div>
       <div class="card"><h3>Zuhause</h3><p class="muted">Ohne Geräte oder mit Handtuch, Besenstiel, Wasserflaschen, Rucksack, Buch, Turnringen oder Kettlebell. Deine Ausrüstung wählst du im Profil.</p></div>
       <div class="card"><h3>Cardio</h3><p class="muted">Eigene Einheit für Herz und Ausdauer, unabhängig von deinem Trainingsplan. Aufwärmen, 2 bis 3 Runden im Wechsel aus Belastung und Pause, ruhiger Ausklang. Ohne Geräte und zu Beginn ohne Sprünge. Joggen und Hampelmann kommen ab Cardio-Level 5 dazu.</p></div>
       <div class="card"><h3>Entspannen</h3><p class="muted">Ruhiger Fluss aus Dehn- und Mobilisationsübungen für Nacken, Schultern, Wirbelsäule, Hüfte und Sprunggelenke. Jede Position 45 bis 60 Sekunden, mit Atemführung und Stimme, zum Schluss Bauchatmung.</p></div>
@@ -73,6 +73,8 @@
     <h3 style="margin-top:28px">Level und Beschwerden pro Einheit</h3>
     <p class="muted">Balken zeigen dein Level, rote Balken Einheiten mit deutlichen Schmerzen.</p>
     <div class="chart" id="chart"></div>
+    <h3 style="margin-top:28px">Level je Körperregion</h3>
+    <div class="reglv" id="regLv"></div>
     <h3 style="margin-top:28px">Erfolge</h3>
     <div class="badges" id="badges" style="margin-top:12px"></div>
     <h3 style="margin-top:28px">Verlauf</h3>

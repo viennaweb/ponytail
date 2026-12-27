@@ -152,3 +152,7 @@ a.vid{color:inherit;font-weight:600;font-size:14px}
 .opts button[aria-pressed=true] small{color:#1d1526}
 .opts button[aria-pressed=true] em{background:#1d1526;color:var(--acc)}
 .info h3{margin-top:18px}.info p{margin:6px 0 0;font-size:16px;line-height:1.5}.musrow .mus{flex:1 1 0;min-width:0}.mus{margin:0;font-size:14px;line-height:1.45}.mus b{font-weight:600}
+.chg{list-style:none;padding:0;margin:12px 0}.chg li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.14)}.chg b{text-align:right}
+#rate{margin-top:12px}.opts>#rate{margin:0 0 12px}.opts .chips button{display:inline-block;width:auto;border-radius:99px;min-height:40px;padding:6px 14px}#rHold{color:var(--acc)}
+#rate .opts{gap:5px}#rate .opts button{position:relative;padding:6px 14px}#rate .opts small{font-size:13px;margin:0}#rate .opts em{position:absolute;top:8px;right:12px;margin:0}
+.reglv{display:grid;gap:8px;margin-top:12px}.reglv div{display:grid;grid-template-columns:130px minmax(0,1fr) 36px;gap:10px;align-items:center}.reglv i{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.reglv i b{display:block;height:100%;background:var(--hero)}
