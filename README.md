@@ -15,17 +15,18 @@ js/app.js               gesamte Logik:
                           Zeile ~209  backupSave/backupLoad  Daten sichern/wiederherstellen (JSON-Datei)
                           Zeile ~239  planRelax/plan()  Zusammenstellung einer Einheit (Fokus-Regionen bevorzugt; Entspannen sortiert Stand → Liegen)
                           Zeile ~249  planCardio()  Cardio-Einheit: Aufwärmen, Zirkel, Ausklang; zählt nicht zum 4-Wochen-Block
-                          Zeile ~489  fkR()     3D-Skelett (Vorwärtskinematik)
-                          Zeile ~569  ANIM      Keyframes je Übung
-                          Zeile ~668  Cardio    Schrittfolgen mit Fußzielen je Keyframe (Feld t)
-                          Zeile ~692  SIDE      Seite je einseitiger Übung; die andere Seite wird gespiegelt
-                          Zeile ~700  figSetup  / frameAt: Zeitachse, IK, Sonderoptionen (tether, kneel, rail, shPivot …)
-                          Zeile ~845  propItems Geräte und Requisiten (Ringe, Bank, Wand, Langhantel …)
-                          Zeile ~904  render3d  SVG-Renderer
-                          Zeile ~1017  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
-                          Zeile ~1023  count()   Countdown der letzten 5 Sekunden (Sprachausgabe, sonst eingebettete Aufnahmen)
-                          Zeile ~1109  rateHtml  Bewertung je Übung in der Pause danach (rated, areaHtml), Gründe beim Überspringen in SKIPO
-                          Zeile ~1123  learn()   Anpassung: Übung folgt ihrer eigenen Bewertung, Körperregion (profile.rl) dem Schnitt, Gesamtlevel = Schnitt der Regionen
+                          Zeile ~328  poolFor/simMus/altsFor  Tauschen: gleiche Muskelpartien zuerst, dann Fokus und Beschwerden
+                          Zeile ~497  fkR()     3D-Skelett (Vorwärtskinematik)
+                          Zeile ~577  ANIM      Keyframes je Übung
+                          Zeile ~676  Cardio    Schrittfolgen mit Fußzielen je Keyframe (Feld t)
+                          Zeile ~700  SIDE      Seite je einseitiger Übung; die andere Seite wird gespiegelt
+                          Zeile ~708  figSetup  / frameAt: Zeitachse, IK, Sonderoptionen (tether, kneel, rail, shPivot …)
+                          Zeile ~853  propItems Geräte und Requisiten (Ringe, Bank, Wand, Langhantel …)
+                          Zeile ~912  render3d  SVG-Renderer
+                          Zeile ~1025  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
+                          Zeile ~1031  count()   Countdown der letzten 5 Sekunden (Sprachausgabe, sonst eingebettete Aufnahmen)
+                          Zeile ~1117  rateHtml  Bewertung je Übung in der Pause danach (rated, areaHtml), Gründe beim Überspringen in SKIPO
+                          Zeile ~1131  learn()   Anpassung: Übung folgt ihrer eigenen Bewertung, Körperregion (profile.rl) dem Schnitt, Gesamtlevel = Schnitt der Regionen
                           Zeile ~270  cycle()   4-Wochen-Block (Ankommen, Aufbauen, Fordern, Erholen), wkDose, Wochenziel pro Körperregion
                           Zeile ~221  shSend    Übergabe an Samsung Health über die Zusatz-App
 android/                Zusatz-App „Ponytail Health“: trägt Einheiten in Health Connect ein, Samsung Health liest sie dort
