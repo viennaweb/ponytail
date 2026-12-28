@@ -324,12 +324,20 @@ const doseTxt=p=>p.cir?p.sets+' Runden × '+p.v+' Sek.':p.ph==='rx'||p.ph==='ca'
 
 const MODEL={home:'Zuhause',gym:'Gym',relax:'Entspannen',cardio:'Cardio'};
 let cur=plan(),swapOpen=-1;
-// Einzelne Übung tauschen: Alternativen aus demselben Abschnitt der Einheit, Fokus-Regionen zuerst
+// Einzelne Übung tauschen: Alternativen aus demselben Abschnitt der Einheit, gleiche Muskelpartien zuerst, dann Fokus und Beschwerden
+// Ähnlichkeit 0–3 über die Hauptmuskeln von a: gleicher Muskel 3, gleiche Region 2, nur Nebenmuskel 1; 0 = kein gemeinsamer Hauptbereich.
+// Zwerchfell und Sägemuskel zählen einzeln, sonst gälte Atmen als Brust- und Boxen als Flankenübung.
+const partOf=m=>m==='dia'||m==='ser'?m:MUSC[m][1];
+function simMus(a,b){const[h]=musOf(a),[H,N]=musOf(b),R=new Set(H.map(partOf));if(!h.some(m=>R.has(partOf(m))))return 0;
+ return h.reduce((v,m)=>v+(H.includes(m)?3:R.has(partOf(m))?2:N.includes(m)?1:0),0)/h.length}
 function poolFor(ph){const P=S.profile,ok=e=>avail(e,'home')&&(e.mo!=='kb'||P.mode!=='gym'||eqOk(e,'gym')),home=EX.filter(ok);
  if(ph==='ca')return EX.filter(caOk);if(ph==='rx')return EX.filter(e=>(e.c==='ent'||e.rx)&&ok(e));if(ph==='warm')return home.filter(e=>e.c==='mob'||e.c==='atem');if(ph==='cool')return home.filter(e=>e.c==='dehn');
  return (P.mode==='gym'?EX.filter(e=>avail(e,'gym')):home).filter(e=>e.c==='kraft'||e.c==='stab')}
 function altsFor(i){const p=cur[i],used=new Set(cur.map(x=>x.e.id)),F=new Set(S.profile.focus||[]),PR=condPr();const sc=e=>{const g=regOf(e);let v=PR.has(e.id)?2.5:0;for(const x of F){if(g.h.has(x))v+=2;else if(g.n.has(x))v+=1}return v};
- return poolFor(p.ph).filter(e=>!used.has(e.id)).map(e=>[e,sc(e)+(e.c===p.e.c?.5:0)]).sort((a,b)=>b[1]-a[1]||a[0].n.localeCompare(b[0].n,'de')).map(x=>x[0])}
+ return poolFor(p.ph).filter(e=>!used.has(e.id)).map(e=>[e,simMus(p.e,e),sc(e)+(e.c===p.e.c?.5:0)]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]||a[0].n.localeCompare(b[0].n,'de'))}
+function altHtml(i){const all=altsFor(i),same=all.filter(x=>x[1]),rest=all.filter(x=>!x[1]),btns=l=>`<div class="altl">${l.map(([e])=>`<button data-pick="${e.id}"><b>${esc(e.n)}</b> <small>${CAT[e.c]}</small></button>`).join('')}</div>`;
+ if(!all.length)return'<small class="muted">Keine passende Alternative.</small>';
+ return(same.length?`<h4>Gleiche Bereiche: ${[...regOf(cur[i].e).h].map(r=>REG[r]).join(', ')}</h4>${btns(same)}`:'<small class="muted">Für dieselben Bereiche gibt es hier gerade keine andere Übung.</small>')+(rest.length?`<h4>Andere Bereiche</h4>${btns(rest)}`:'')}
 function swapTo(i,id){const p=cur[i],e=EX.find(x=>x.id===id);if(!e)return;let n;
  if(p.ph==='ca')n={...p,e,...(p.cir?{v:doseOf(e).v}:{})};
  else if(p.ph==='rx'){const s=RXS[S.profile.dur]||50;n={e,ph:'rx',sets:1,v:e.id==='bauchatmung'?s*2:(e.s?s-15:s)}}
@@ -345,7 +353,7 @@ function renderTraining(){
   $('#lvlTxt').textContent=(P.mode==='cardio'?'Cardio-Level ':'Level ')+lv(lvl())+' von 10';
   $('#lvlBar').style.width=(lvl()*10)+'%';
   $('#planTitle').textContent=MODEL[P.mode]+' · '+DUR[P.dur].l;const cyT=isTr(P)?cycle():null;$('#condTxt').innerHTML=(cyT&&cyT.wk===4?'<b>Erholungswoche: bewusst weniger.</b> ':'')+(condList().length?'Angepasst an: '+esc(condList().map(k=>COND[k].l).join(', ')):'');
-  $('#planList').innerHTML=cur.map((p,i)=>`<li><span class="dot c-${p.e.c}"></span><span class="exn" data-ex="${i}" role="button" tabindex="0" aria-label="${esc(p.e.n)}: Beschreibung öffnen"><b>${esc(p.e.n)}</b><br><small>${doseTxt(p)}${p.x>0?' · <b>+1 Satz</b>':''}${p.cir?' · '+p.ps+' Sek. Pause':''}${p.ph==='ca'?'':' · '+CAT[p.e.c]} · ${esc(p.e.eq)}</small></span><span><button class="sw" data-sw="${i}" aria-expanded="${swapOpen===i}" aria-label="${esc(p.e.n)} tauschen">Tauschen</button></span></li>${swapOpen===i?`<li class="alt"><div class="altl">${altsFor(i).map(e=>`<button data-pick="${e.id}"><b>${esc(e.n)}</b> <small>${CAT[e.c]}</small></button>`).join('')||'<small class="muted">Keine passende Alternative.</small>'}</div></li>`:''}`).join('');
+  $('#planList').innerHTML=cur.map((p,i)=>`<li><span class="dot c-${p.e.c}"></span><span class="exn" data-ex="${i}" role="button" tabindex="0" aria-label="${esc(p.e.n)}: Beschreibung öffnen"><b>${esc(p.e.n)}</b><br><small>${doseTxt(p)}${p.x>0?' · <b>+1 Satz</b>':''}${p.cir?' · '+p.ps+' Sek. Pause':''}${p.ph==='ca'?'':' · '+CAT[p.e.c]} · ${esc(p.e.eq)}</small></span><span><button class="sw" data-sw="${i}" aria-expanded="${swapOpen===i}" aria-label="${esc(p.e.n)} tauschen">Tauschen</button></span></li>${swapOpen===i?`<li class="alt">${altHtml(i)}</li>`:''}`).join('');
   $('#planMins').textContent='etwa '+estMins(cur)+' Minuten';
   renderBlock();
   const F=new Set(P.focus||[]);$('#focusMap').innerHTML=bodyMap({tap:1,sel:F});

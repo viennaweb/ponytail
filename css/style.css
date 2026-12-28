@@ -33,7 +33,7 @@ header.top .sync{margin-left:auto;font-size:13px;color:var(--soft)}
 .plan li:last-child{border:0}
 .plan .exn{cursor:pointer;border-radius:8px}.plan .exn b::after{content:' ›';opacity:.5;font-weight:400}.plan .exn:hover b,.plan .exn:focus-visible b{text-decoration:underline}
 .plan li .sw{min-height:32px;padding:4px 10px;font-size:13px;background:transparent;border:1px solid var(--line);border-radius:10px;margin-left:6px}
-.plan li.alt{display:block;padding:4px 0 10px}.alt .altl{display:flex;flex-wrap:wrap;gap:6px}.alt .altl button{min-height:34px;padding:4px 10px;font-size:13px;font-weight:500;background:var(--line);border-radius:10px;text-align:left}.alt .altl button b{font-weight:700}.alt .altl button small{opacity:.7}
+.plan li.alt{display:block;padding:4px 0 10px}.alt h4{margin:10px 0 6px;font-size:13px}.alt h4:first-child{margin-top:0}.alt .altl{display:flex;flex-wrap:wrap;gap:6px}.alt .altl button{min-height:34px;padding:4px 10px;font-size:13px;font-weight:500;background:var(--line);border-radius:10px;text-align:left}.alt .altl button b{font-weight:700}.alt .altl button small{opacity:.7}
 .dot{width:12px;height:12px;border-radius:50%}
 .c-mob{background:#4cc3d9}.c-atem{background:#a78bfa}.c-kraft{background:#ff6b4a}.c-stab{background:#ffb020}.c-dehn{background:#1f9d6b}.c-ent{background:#7fd1b9}.c-cardio{background:#e84a8a}
 @media(max-width:430px){#segMode{gap:0}#segMode button{padding:8px 7px}}
