@@ -33,7 +33,7 @@ import java.util.List;
 /**
  * Nimmt Einheiten von der Ponytail-Web-App entgegen und schreibt sie in Health Connect.
  * Samsung Health liest sie von dort. Link: ponytail://health?s=id,ende,minuten,modus;id,ende,…
- * (ende = Millisekunden seit 1970, modus = home | gym | relax | cardio)
+ * (ende = Millisekunden seit 1970, modus = home | gym | relax | cardio | yoga)
  */
 public class MainActivity extends Activity {
   static final String PERM = "android.permission.health.WRITE_EXERCISE", TAG = "PonytailHealth";
@@ -68,9 +68,10 @@ public class MainActivity extends Activity {
       try {
         long end = Long.parseLong(f[1]), min = Long.parseLong(f[2]);
         if (!f[0].matches("[a-z0-9]{1,20}") || min < 1 || min > 360 || end > now + 60_000 || end < 1_600_000_000_000L) continue;
-        boolean gym = f[3].equals("gym"), relax = f[3].equals("relax"), cardio = f[3].equals("cardio");
+        boolean gym = f[3].equals("gym"), relax = f[3].equals("relax"), cardio = f[3].equals("cardio"), yoga = f[3].equals("yoga");
         int type = gym ? ExerciseSessionType.EXERCISE_SESSION_TYPE_STRENGTH_TRAINING
             : relax ? ExerciseSessionType.EXERCISE_SESSION_TYPE_STRETCHING
+            : yoga ? ExerciseSessionType.EXERCISE_SESSION_TYPE_YOGA
             // „Cardio“ gibt es nicht als Art. Eigene Namen sieht Samsung Health bei „Sonstiges“ vor (OTHER + CUSTOM_TITLE), der Titel steht unten
             : cardio ? ExerciseSessionType.EXERCISE_SESSION_TYPE_OTHER_WORKOUT
             : ExerciseSessionType.EXERCISE_SESSION_TYPE_CALISTHENICS;
@@ -81,7 +82,7 @@ public class MainActivity extends Activity {
             .setDevice(new Device.Builder().setType(Device.DEVICE_TYPE_PHONE)
                 .setManufacturer(Build.MANUFACTURER).setModel(Build.MODEL).build()).build();
         out.add(new ExerciseSessionRecord.Builder(m, Instant.ofEpochMilli(end - min * 60_000), Instant.ofEpochMilli(end), type)
-            .setTitle(gym ? "Ponytail Gym" : relax ? "Ponytail Entspannen" : cardio ? "Ponytail Cardio" : "Ponytail Haltung").build());
+            .setTitle(gym ? "Ponytail Gym" : relax ? "Ponytail Entspannen" : cardio ? "Ponytail Cardio" : yoga ? "Ponytail Yoga" : "Ponytail Haltung").build());
       } catch (RuntimeException e) { Log.w(TAG, "übersprungen: " + part); }
     }
     return out;

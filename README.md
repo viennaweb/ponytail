@@ -1,6 +1,6 @@
 # Ponytail – Progressive Web App
 
-Ponytail ist eine Trainings-App für Körperhaltung und Skoliose, mit den Modi Zuhause, Gym, Cardio (Intervalle in Runden, eigenes Cardio-Level) und Entspannen (ruhiger Dehn- und Mobilisationsfluss mit Atemkreis und Sprachansage). Die Übungen werden als 3D-Animationen vorgeführt. Die App kommt ohne Build-Schritt und ohne Abhängigkeiten aus und läuft auch offline.
+Ponytail ist eine Trainings-App für Körperhaltung und Skoliose, mit den Modi Zuhause, Gym, Cardio (Intervalle in Runden, eigenes Cardio-Level), Yoga (geführte Einheit im Atemtakt mit Audioanleitung, eigenes Yoga-Level) und Entspannen (ruhiger Dehn- und Mobilisationsfluss mit Atemkreis und Sprachansage). Die Übungen werden als 3D-Animationen vorgeführt. Die App kommt ohne Build-Schritt und ohne Abhängigkeiten aus und läuft auch offline.
 
 ## Aufbau
 
@@ -9,26 +9,29 @@ index.html              Seitengerüst (alle Ansichten), bindet CSS/JS ein, regis
 css/style.css           Gestaltung (Hell/Dunkel über light-dark())
 css/fonts.css           Schriften Archivo + Inter, lokal eingebunden (keine Google-Anfragen)
 js/app.js               gesamte Logik:
-                          Zeile ~7    EX        Übungskatalog (Name, Kategorie, Dosierung b..m, Hinweise cu)
-                          Zeile ~149  MUSC/MUS  Muskeln, Körperregionen, Haupt-/Nebenmuskeln je Übung
-                          Zeile ~184  bodyMap   Körperkarte (vorne/hinten) zum Antippen und Anzeigen
-                          Zeile ~209  backupSave/backupLoad  Daten sichern/wiederherstellen (JSON-Datei)
-                          Zeile ~239  planRelax/plan()  Zusammenstellung einer Einheit (Fokus-Regionen bevorzugt; Entspannen sortiert Stand → Liegen)
-                          Zeile ~249  planCardio()  Cardio-Einheit: Aufwärmen, Zirkel, Ausklang; zählt nicht zum 4-Wochen-Block
-                          Zeile ~328  poolFor/simMus/altsFor  Tauschen: gleiche Muskelpartien zuerst, dann Fokus und Beschwerden
-                          Zeile ~497  fkR()     3D-Skelett (Vorwärtskinematik)
-                          Zeile ~577  ANIM      Keyframes je Übung
-                          Zeile ~676  Cardio    Schrittfolgen mit Fußzielen je Keyframe (Feld t)
-                          Zeile ~700  SIDE      Seite je einseitiger Übung; die andere Seite wird gespiegelt
-                          Zeile ~708  figSetup  / frameAt: Zeitachse, IK, Sonderoptionen (tether, kneel, rail, shPivot …)
-                          Zeile ~853  propItems Geräte und Requisiten (Ringe, Bank, Wand, Langhantel …)
-                          Zeile ~912  render3d  SVG-Renderer
-                          Zeile ~1028  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
-                          Zeile ~1043  count()   Countdown der letzten 5 Sekunden (Sprachausgabe, sonst eingebettete Aufnahmen)
-                          Zeile ~1117  rateHtml  Bewertung je Übung in der Pause danach (rated, areaHtml), Gründe beim Überspringen in SKIPO
-                          Zeile ~1131  learn()   Anpassung: Übung folgt ihrer eigenen Bewertung, Körperregion (profile.rl) dem Schnitt, Gesamtlevel = Schnitt der Regionen
-                          Zeile ~270  cycle()   4-Wochen-Block (Ankommen, Aufbauen, Fordern, Erholen), wkDose, Wochenziel pro Körperregion
-                          Zeile ~221  shSend    Übergabe an Samsung Health über die Zusatz-App
+                          Zeile ~8    EX        Übungskatalog (Name, Kategorie, Dosierung b..m, Hinweise cu)
+                          Zeile ~163  MUSC/MUS  Muskeln, Körperregionen, Haupt-/Nebenmuskeln je Übung
+                          Zeile ~200  bodyMap   Körperkarte (vorne/hinten) zum Antippen und Anzeigen
+                          Zeile ~225  backupSave/backupLoad  Daten sichern/wiederherstellen (JSON-Datei)
+                          Zeile ~255  planRelax/plan()  Zusammenstellung einer Einheit (Fokus-Regionen bevorzugt; Entspannen sortiert Stand → Liegen)
+                          Zeile ~265  planCardio()  Cardio-Einheit: Aufwärmen, Zirkel, Ausklang; zählt nicht zum 4-Wochen-Block
+                          Zeile ~280  planYoga/yDose  Yoga-Einheit in sechs Teilen (Feld yo je Übung), Dauer in Atemzügen zu 10 s; zählt nicht zum 4-Wochen-Block
+                          Zeile ~363  poolFor/simMus/altsFor  Tauschen: gleiche Muskelpartien zuerst, dann Fokus und Beschwerden
+                          Zeile ~531  fkR()     3D-Skelett (Vorwärtskinematik)
+                          Zeile ~611  ANIM      Keyframes je Übung
+                          Zeile ~709  Cardio    Schrittfolgen mit Fußzielen je Keyframe (Feld t)
+                          Zeile ~733  Yoga      Haltungen, Sonnengruß als Folge im Atemtakt (flow)
+                          Zeile ~759  SIDE      Seite je einseitiger Übung; die andere Seite wird gespiegelt
+                          Zeile ~768  figSetup  / frameAt: Zeitachse, IK, Sonderoptionen (tether, kneel, rail, shPivot …)
+                          Zeile ~915  propItems Geräte und Requisiten (Ringe, Bank, Wand, Langhantel …)
+                          Zeile ~975  render3d  SVG-Renderer
+                          Zeile ~1091  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
+                          Zeile ~1113  startGuide/startFlow  Audioanleitung beim Yoga: Haltung, Hinweise und Atem; Schritte des Sonnengrußes
+                          Zeile ~1106  count()   Countdown der letzten 5 Sekunden (Sprachausgabe, sonst eingebettete Aufnahmen)
+                          Zeile ~1219  rateHtml  Bewertung je Übung in der Pause danach (rated, areaHtml), Gründe beim Überspringen in SKIPO
+                          Zeile ~1233  learn()   Anpassung: Übung folgt ihrer eigenen Bewertung, Körperregion (profile.rl) dem Schnitt, Gesamtlevel = Schnitt der Regionen
+                          Zeile ~299  cycle()   4-Wochen-Block (Ankommen, Aufbauen, Fordern, Erholen), wkDose, Wochenziel pro Körperregion
+                          Zeile ~237  shSend    Übergabe an Samsung Health über die Zusatz-App
 android/                Zusatz-App „Ponytail Health“: trägt Einheiten in Health Connect ein, Samsung Health liest sie dort
 fonts/                  woff2-Dateien
 icons/                  App-Icons (192, 512, maskable, Apple)
