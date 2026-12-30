@@ -67,6 +67,7 @@ nav.tabs a.on{background:var(--hero);color:var(--heroInk)}
 .ring .v b{font-family:Archivo;font-size:46px;line-height:1}.ring .v span{font-size:12px}
 /* Leiste am unteren Rand: Timer und Knöpfe bleiben immer sichtbar */
 #pw:has(.dock){min-height:100%;display:flex;flex-direction:column;padding-bottom:0}
+.swp{display:inline-block;margin:8px 0 0;padding:6px 14px;border-radius:99px;background:var(--acc);color:#1d1526;font-weight:700}
 .dock{position:sticky;bottom:0;margin:auto -18px 0;padding:10px 18px calc(12px + env(safe-area-inset-bottom));background:var(--plum);border-top:1px solid rgba(255,255,255,.16);display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;z-index:1}
 .dock .kgbox{width:100%}.dock .kg{margin:0}.dock .breath{width:100%;flex-direction:row;justify-content:center;margin:0;gap:14px}.dock .breath i{width:64px;height:64px}.dock .breath span{width:110px}
 .dock .prow{flex:1;flex-direction:column;flex-wrap:nowrap;margin:0}.dock .big{min-height:64px;font-size:18px}
