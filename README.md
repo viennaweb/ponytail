@@ -23,8 +23,8 @@ js/app.js               gesamte Logik:
                           Zeile ~708  figSetup  / frameAt: Zeitachse, IK, Sonderoptionen (tether, kneel, rail, shPivot …)
                           Zeile ~853  propItems Geräte und Requisiten (Ringe, Bank, Wand, Langhantel …)
                           Zeile ~912  render3d  SVG-Renderer
-                          Zeile ~1025  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
-                          Zeile ~1031  count()   Countdown der letzten 5 Sekunden (Sprachausgabe, sonst eingebettete Aufnahmen)
+                          Zeile ~1028  say/startBreath  Stimme (speechSynthesis, de-DE) und Atemkreis 4 s ein / 6 s aus
+                          Zeile ~1043  count()   Countdown der letzten 5 Sekunden (Sprachausgabe, sonst eingebettete Aufnahmen)
                           Zeile ~1117  rateHtml  Bewertung je Übung in der Pause danach (rated, areaHtml), Gründe beim Überspringen in SKIPO
                           Zeile ~1131  learn()   Anpassung: Übung folgt ihrer eigenen Bewertung, Körperregion (profile.rl) dem Schnitt, Gesamtlevel = Schnitt der Regionen
                           Zeile ~270  cycle()   4-Wochen-Block (Ankommen, Aufbauen, Fordern, Erholen), wkDose, Wochenziel pro Körperregion
